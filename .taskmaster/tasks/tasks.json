@@ -1,0 +1,860 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "프로젝트 기반 구조 및 환경 설정 시스템 구축",
+        "description": "uv 기반 Python 프로젝트 초기화, 디렉토리 구조 생성, pydantic-settings 기반 환경 설정 시스템, 전역 에러 핸들링 및 로깅 구현",
+        "details": "1. uv 프로젝트 초기화: `uv init percona_everest --python 3.11`\n2. pyproject.toml에 의존성 추가:\n   - fastapi==0.129.0\n   - typer==0.23.1\n   - httpx==0.28.1\n   - pydantic==2.12.5\n   - pydantic-settings (최신 버전)\n   - sqlmodel (최신 버전)\n   - alembic (최신 버전)\n   - pymysql (최신 버전)\n   - ollama==0.6.1\n   - uvicorn (ASGI 서버용)\n   - rich (CLI 출력용)\n   - pyyaml (프리셋 로더용)\n   - python-dotenv\n3. 디렉토리 구조 생성: backend/, cli/, tests/, backend/routers/, backend/services/, backend/clients/, backend/models/, backend/db/, backend/prompts/, backend/config/, backend/config/presets/\n4. backend/config/settings.py에 pydantic-settings 기반 Settings 클래스 구현 (EVEREST_URL, EVEREST_USERNAME, EVEREST_PASSWORD, OLLAMA_URL, META_DB_HOST, META_DB_PORT, META_DB_USER, META_DB_PASSWORD, META_DB_NAME 등)\n5. .env.example을 .env로 복사하고 실제 설정값 추가 안내\n6. backend/main.py에 FastAPI 앱 생성, 전역 예외 핸들러 등록 (JSONResponse로 표준 에러 응답)\n7. 구조화된 로깅 설정 (logging.basicConfig, JSON 포맷 권장)\n8. `uv run python -c \"import fastapi; import typer; import sqlmodel\"` 테스트로 import 확인",
+        "testStrategy": "1. `uv run python -c \"import fastapi; import typer; import httpx; import sqlmodel\"` 실행하여 모든 의존성 import 성공 확인\n2. Settings 객체 생성 단위 테스트: 환경변수 로드 및 오버라이드 동작 확인\n3. FastAPI 서버 기동 테스트: `uv run uvicorn backend.main:app --reload` 실행하여 서버 시작 확인\n4. 의도적 예외 발생 시 전역 핸들러가 표준 JSON 응답 반환하는지 확인",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "uv 프로젝트 초기화 및 pyproject.toml 의존성 설정",
+            "description": "uv를 사용하여 Python 3.11 기반 프로젝트를 초기화하고, pyproject.toml에 모든 필수 의존성(FastAPI, Typer, httpx, pydantic, SQLModel 등 13개 패키지)을 추가합니다.",
+            "dependencies": [],
+            "details": "1. `uv init percona_everest --python 3.11` 명령으로 프로젝트 초기화\n2. pyproject.toml에 다음 의존성 추가:\n   - fastapi==0.129.0\n   - typer==0.23.1\n   - httpx==0.28.1\n   - pydantic==2.12.5\n   - pydantic-settings (최신 버전)\n   - sqlmodel (최신 버전)\n   - alembic (최신 버전)\n   - pymysql (최신 버전)\n   - ollama==0.6.1\n   - uvicorn (ASGI 서버용)\n   - rich (CLI 출력용)\n   - pyyaml (프리셋 로더용)\n   - python-dotenv\n3. `uv sync` 실행하여 의존성 설치 및 uv.lock 파일 생성\n4. .gitignore 파일 생성 (venv, __pycache__, .env 등 제외 설정)",
+            "status": "done",
+            "testStrategy": "`uv run python -c \"import fastapi; import typer; import httpx; import pydantic; import sqlmodel; import alembic; import yaml; print('모든 의존성 import 성공')\"` 명령으로 모든 패키지 import 확인",
+            "updatedAt": "2026-02-16T00:03:10.544Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "프로젝트 디렉토리 구조 생성",
+            "description": "backend/, cli/, tests/ 및 모든 하위 폴더를 생성하여 프로젝트의 표준 디렉토리 구조를 구축합니다.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. 다음 디렉토리 구조 생성:\n   - backend/ (메인 백엔드 패키지)\n   - backend/routers/ (API 라우터)\n   - backend/services/ (비즈니스 로직)\n   - backend/clients/ (외부 API 클라이언트)\n   - backend/models/ (Pydantic/SQLModel 모델)\n   - backend/db/ (데이터베이스 관련)\n   - backend/prompts/ (AI 프롬프트 템플릿)\n   - backend/config/ (설정 관련)\n   - backend/config/presets/ (YAML 프리셋 파일)\n   - cli/ (CLI 애플리케이션)\n   - tests/ (테스트 코드)\n2. 각 디렉토리에 __init__.py 파일 생성 (Python 패키지화)\n3. .env.example 파일 생성 (환경변수 템플릿)",
+            "status": "done",
+            "testStrategy": "각 디렉토리 존재 여부 확인 및 Python import 테스트: `python -c \"from backend import config; from backend import models; from backend import routers\"` 성공 확인",
+            "parentId": "undefined",
+            "updatedAt": "2026-02-16T00:03:10.551Z"
+          },
+          {
+            "id": 3,
+            "title": "pydantic-settings 기반 Settings 클래스 구현",
+            "description": "backend/config/settings.py에 환경변수를 로드하고 검증하는 pydantic-settings 기반 Settings 클래스를 구현합니다.",
+            "dependencies": [
+              2
+            ],
+            "details": "1. backend/config/settings.py 파일 생성\n2. pydantic_settings의 BaseSettings 상속한 Settings 클래스 구현:\n   - EVEREST_URL: str (Percona Everest API URL)\n   - EVEREST_USERNAME: str (Everest 인증 사용자명)\n   - EVEREST_PASSWORD: str (Everest 인증 비밀번호)\n   - OLLAMA_URL: str (Ollama LLM 서버 URL, 기본값: http://localhost:11434)\n   - META_DB_HOST: str (메타 DB 호스트)\n   - META_DB_PORT: int (메타 DB 포트, 기본값: 3306)\n   - META_DB_USER: str (메타 DB 사용자)\n   - META_DB_PASSWORD: str (메타 DB 비밀번호)\n   - META_DB_NAME: str (메타 DB 이름)\n3. model_config로 env_file='.env' 설정\n4. 싱글톤 패턴으로 get_settings() 함수 구현 (lru_cache 사용)\n5. .env.example 파일에 모든 환경변수 템플릿 작성",
+            "status": "done",
+            "testStrategy": "1. .env 파일 없이 필수 환경변수 누락 시 ValidationError 발생 확인\n2. 환경변수 설정 후 Settings 객체 정상 생성 확인\n3. 환경변수 오버라이드 동작 테스트 (환경변수가 .env보다 우선)",
+            "parentId": "undefined",
+            "updatedAt": "2026-02-16T00:03:10.553Z"
+          },
+          {
+            "id": 4,
+            "title": "FastAPI 앱 생성 및 전역 예외 핸들러 등록",
+            "description": "backend/main.py에 FastAPI 애플리케이션을 생성하고, 표준 JSON 에러 응답을 반환하는 전역 예외 핸들러를 등록합니다.",
+            "dependencies": [
+              3
+            ],
+            "details": "1. backend/main.py 파일 생성\n2. FastAPI 앱 인스턴스 생성:\n   - title, description, version 메타데이터 설정\n   - /api/v1 접두사 라우터 구조 준비\n3. 전역 예외 핸들러 구현:\n   - HTTPException 핸들러: status_code, message 포함 JSONResponse\n   - RequestValidationError 핸들러: 422 상태와 상세 에러 정보\n   - 일반 Exception 핸들러: 500 상태와 \"Internal Server Error\" 메시지\n4. 표준 에러 응답 스키마 정의: {\"error\": {\"code\": str, \"message\": str, \"details\": Optional[Any]}}\n5. /api/v1/health 헬스체크 엔드포인트 추가\n6. uvicorn 실행 스크립트 또는 __main__.py 설정",
+            "status": "done",
+            "testStrategy": "1. `uv run uvicorn backend.main:app --reload` 서버 시작 확인\n2. GET /api/v1/health 엔드포인트 200 응답 확인\n3. 존재하지 않는 경로 접근 시 표준 JSON 에러 응답 확인\n4. 의도적 예외 발생 시 전역 핸들러가 JSONResponse 반환 확인",
+            "parentId": "undefined",
+            "updatedAt": "2026-02-16T00:03:10.555Z"
+          },
+          {
+            "id": 5,
+            "title": "구조화된 로깅 시스템 설정 및 최종 import 테스트",
+            "description": "logging 모듈을 사용한 구조화된 로깅 시스템을 설정하고, 모든 의존성의 정상 import를 최종 검증합니다.",
+            "dependencies": [
+              4
+            ],
+            "details": "1. backend/config/logging.py 파일 생성\n2. 구조화된 로깅 설정 구현:\n   - JSON 포맷 로그 출력 (timestamp, level, logger, message, extra 필드)\n   - 환경별 로그 레벨 설정 (DEBUG/INFO/WARNING/ERROR)\n   - uvicorn 접근 로그 통합\n3. setup_logging() 함수 구현하여 앱 시작 시 호출\n4. backend/main.py에서 앱 시작 시 로깅 초기화\n5. 요청 로깅 미들웨어 추가 (요청 ID, 처리 시간 기록)\n6. 최종 통합 테스트:\n   - 모든 주요 패키지 import 확인\n   - FastAPI 서버 기동 확인\n   - 로그 출력 포맷 확인",
+            "status": "done",
+            "testStrategy": "1. `uv run python -c \"import fastapi; import typer; import httpx; import sqlmodel; import alembic; print('All imports successful')\"` 실행\n2. 서버 시작 시 JSON 포맷 로그 출력 확인\n3. API 요청 시 요청 로그 기록 확인\n4. 에러 발생 시 에러 로그 포맷 확인",
+            "parentId": "undefined",
+            "updatedAt": "2026-02-16T00:03:10.557Z"
+          }
+        ],
+        "complexity": 5,
+        "recommendedSubtasks": 5,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) uv 프로젝트 초기화 및 pyproject.toml 의존성 설정, (2) 디렉토리 구조 생성 (backend/, cli/, tests/ 및 하위 폴더), (3) pydantic-settings 기반 Settings 클래스 구현 (환경변수 로드/검증), (4) FastAPI 앱 생성 및 전역 예외 핸들러 등록, (5) 구조화된 로깅 시스템 설정 및 import 테스트",
+        "updatedAt": "2026-02-16T00:03:10.557Z"
+      },
+      {
+        "id": "2",
+        "title": "메타 DB 연결 및 SQLModel 스키마 구축",
+        "description": "SQLModel 엔진/세션 설정, Alembic 마이그레이션 초기화, cluster_request 및 cluster_info 테이블 스키마 정의 및 마이그레이션 생성",
+        "details": "1. backend/db/session.py에 SQLModel 엔진 및 세션 팩토리 구현:\n   - create_engine(f\"mysql+pymysql://{user}:{password}@{host}:{port}/{database}\")\n   - sessionmaker 또는 SQLModel의 Session 사용\n2. backend/models/request.py에 ClusterRequest 모델 정의 (SQLModel 기반):\n   - cluster_request_no: int (PK, autoincrement)\n   - request_user: str\n   - service_type: str\n   - engine_type: str (default='pxc')\n   - engine_version: str\n   - cluster_name: str\n   - request_status: str (default='pending')\n   - raw_request: Optional[str]\n   - created_at: datetime (default=func.now())\n   - updated_at: datetime (default=func.now(), onupdate=func.now())\n   - 테이블명: cluster_request\n   - 인덱스: request_user, service_type, request_status, created_at\n3. backend/models/cluster.py에 ClusterInfo 모델 정의:\n   - cluster_info_no: int (PK, autoincrement)\n   - cluster_request_no: int (인덱스, FK 제약조건 없음)\n   - cluster_name: str (인덱스)\n   - everest_namespace: str (인덱스)\n   - service_type: str (인덱스)\n   - cluster_host: Optional[str]\n   - cluster_port: Optional[int]\n   - db_username: Optional[str]\n   - connection_url: Optional[str]\n   - preset_applied: Optional[str]\n   - everest_status: str (default='pending')\n   - created_at: datetime (default=func.now())\n   - deleted_at: Optional[datetime]\n   - 테이블명: cluster_info\n4. Alembic 초기화: `uv run alembic init backend/db/migrations`\n5. alembic.ini 수정: script_location = backend/db/migrations\n6. backend/db/migrations/env.py 수정: target_metadata = SQLModel.metadata, DB URL 설정 로드\n7. 초기 마이그레이션 생성: `uv run alembic revision --autogenerate -m \"initial schema\"`\n8. 마이그레이션 실행: `uv run alembic upgrade head`",
+        "testStrategy": "1. DB 연결 테스트: 엔진 생성 후 연결 확인 단위 테스트\n2. 모델 CRUD 단위 테스트: ClusterRequest, ClusterInfo 생성/조회/수정/삭제\n3. Alembic 마이그레이션 테스트: `alembic upgrade head` 실행 후 MySQL에서 `SHOW TABLES` 및 `DESCRIBE cluster_request, cluster_info`로 스키마 확인\n4. 인덱스 생성 확인: `SHOW INDEX FROM cluster_request`",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "SQLModel 엔진 및 세션 팩토리 구현 (backend/db/session.py)",
+            "description": "MySQL 연결을 위한 SQLModel 엔진 생성 및 세션 관리 로직을 구현합니다. 환경변수 기반 연결 문자열 구성, 연결 풀 설정, 세션 컨텍스트 매니저를 포함합니다.",
+            "dependencies": [],
+            "details": "1. backend/db/session.py 파일 생성\n2. create_engine 함수로 MySQL 엔진 생성:\n   - 연결 문자열: f\"mysql+pymysql://{user}:{password}@{host}:{port}/{database}\"\n   - pool_pre_ping=True (연결 유효성 검사)\n   - pool_recycle=3600 (연결 재활용)\n3. SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\n4. get_session() 의존성 주입용 제너레이터 함수 구현\n5. backend/db/__init__.py에서 session 모듈 export\n6. Settings 클래스에서 DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME 환경변수 로드 확인",
+            "status": "pending",
+            "testStrategy": "1. 단위 테스트: mock 환경변수로 엔진 생성 확인\n2. 통합 테스트: 실제 MySQL 컨테이너에 연결 테스트\n3. 세션 컨텍스트 매니저 정상 종료 확인\n4. 연결 풀 설정 값 검증",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "ClusterRequest 모델 정의 (backend/models/request.py)",
+            "description": "클러스터 생성 요청 정보를 저장하는 ClusterRequest SQLModel 모델을 정의합니다. 인덱스, 기본값, 타임스탬프 자동 업데이트 기능을 포함합니다.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. backend/models/request.py 파일 생성\n2. ClusterRequest(SQLModel, table=True) 클래스 정의:\n   - __tablename__ = 'cluster_request'\n   - cluster_request_no: int = Field(primary_key=True, sa_column_kwargs={'autoincrement': True})\n   - request_user: str = Field(index=True, max_length=100)\n   - service_type: str = Field(index=True, max_length=50)\n   - engine_type: str = Field(default='pxc', max_length=20)\n   - engine_version: str = Field(max_length=20)\n   - cluster_name: str = Field(max_length=100)\n   - request_status: str = Field(default='pending', index=True, max_length=20)\n   - raw_request: Optional[str] = Field(default=None, sa_column=Column(Text))\n   - created_at: datetime = Field(default_factory=datetime.utcnow, index=True, sa_column_kwargs={'server_default': func.now()})\n   - updated_at: datetime = Field(default_factory=datetime.utcnow, sa_column_kwargs={'server_default': func.now(), 'onupdate': func.now()})\n3. backend/models/__init__.py에서 모델 export",
+            "status": "pending",
+            "testStrategy": "1. 모델 인스턴스 생성 테스트 (기본값 확인)\n2. 필수 필드 누락 시 ValidationError 발생 확인\n3. 인덱스 정의 메타데이터 확인\n4. created_at, updated_at 자동 설정 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "ClusterInfo 모델 정의 (backend/models/cluster.py)",
+            "description": "생성된 클러스터의 상세 정보를 저장하는 ClusterInfo SQLModel 모델을 정의합니다. nullable 필드, 인덱스, 타임스탬프를 포함합니다.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. backend/models/cluster.py 파일 생성\n2. ClusterInfo(SQLModel, table=True) 클래스 정의:\n   - __tablename__ = 'cluster_info'\n   - cluster_info_no: int = Field(primary_key=True, sa_column_kwargs={'autoincrement': True})\n   - cluster_request_no: int = Field(index=True)  # FK 제약조건 없음, 인덱스만\n   - cluster_name: str = Field(index=True, max_length=100)\n   - everest_namespace: str = Field(index=True, max_length=100)\n   - service_type: str = Field(index=True, max_length=50)\n   - cluster_host: Optional[str] = Field(default=None, max_length=255)\n   - cluster_port: Optional[int] = Field(default=None)\n   - db_username: Optional[str] = Field(default=None, max_length=100)\n   - connection_url: Optional[str] = Field(default=None, max_length=500)\n   - preset_applied: Optional[str] = Field(default=None, max_length=50)\n   - everest_status: str = Field(default='pending', max_length=20)\n   - created_at: datetime = Field(default_factory=datetime.utcnow, sa_column_kwargs={'server_default': func.now()})\n   - deleted_at: Optional[datetime] = Field(default=None)\n3. backend/models/__init__.py 업데이트",
+            "status": "pending",
+            "testStrategy": "1. 모델 인스턴스 생성 테스트 (nullable 필드 확인)\n2. cluster_request_no 인덱스 정의 확인 (FK 아님)\n3. Optional 필드 None 허용 확인\n4. everest_status 기본값 'pending' 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Alembic 초기화 및 env.py 설정 (SQLModel 메타데이터 연동)",
+            "description": "Alembic 마이그레이션 환경을 초기화하고 SQLModel 메타데이터와 연동하여 자동 마이그레이션 생성이 가능하도록 설정합니다.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "1. Alembic 초기화: uv run alembic init backend/db/migrations\n2. alembic.ini 수정:\n   - script_location = backend/db/migrations\n   - sqlalchemy.url 주석 처리 (env.py에서 동적 설정)\n3. backend/db/migrations/env.py 수정:\n   - from backend.models import ClusterRequest, ClusterInfo 임포트\n   - from sqlmodel import SQLModel\n   - target_metadata = SQLModel.metadata\n   - run_migrations_offline() 함수에서 Settings 기반 DB URL 로드\n   - run_migrations_online() 함수에서 동적 연결 설정\n   - config.set_main_option('sqlalchemy.url', db_url) 추가\n4. backend/db/migrations/script.py.mako 템플릿 확인\n5. .env 파일에 DB 연결 정보 예제 추가",
+            "status": "pending",
+            "testStrategy": "1. alembic current 명령 정상 실행 확인\n2. alembic check 명령으로 설정 검증\n3. target_metadata에 두 테이블 메타데이터 포함 확인\n4. env.py import 오류 없음 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "초기 마이그레이션 생성 및 MySQL 스키마 적용 테스트",
+            "description": "Alembic autogenerate로 초기 마이그레이션을 생성하고 MySQL에 적용하여 테이블 및 인덱스가 정상 생성되는지 검증합니다.",
+            "dependencies": [
+              4
+            ],
+            "details": "1. 초기 마이그레이션 생성:\n   - uv run alembic revision --autogenerate -m \"initial schema: cluster_request and cluster_info tables\"\n2. 생성된 마이그레이션 파일 검토:\n   - backend/db/migrations/versions/xxx_initial_schema.py\n   - upgrade() 함수: CREATE TABLE 문 확인\n   - downgrade() 함수: DROP TABLE 문 확인\n   - 인덱스 생성 구문 확인 (ix_cluster_request_*, ix_cluster_info_*)\n3. 마이그레이션 실행: uv run alembic upgrade head\n4. MySQL에서 스키마 확인:\n   - SHOW TABLES; → cluster_request, cluster_info 존재\n   - DESCRIBE cluster_request; → 모든 컬럼 타입 확인\n   - DESCRIBE cluster_info; → nullable 필드 확인\n   - SHOW INDEX FROM cluster_request; → 인덱스 확인\n   - SHOW INDEX FROM cluster_info; → 인덱스 확인\n5. alembic downgrade base로 롤백 테스트 후 다시 upgrade head",
+            "status": "pending",
+            "testStrategy": "1. autogenerate 마이그레이션 파일 생성 확인\n2. upgrade head 실행 성공 (exit code 0)\n3. MySQL SHOW TABLES 결과에 두 테이블 존재\n4. 각 테이블 DESCRIBE 결과가 모델 정의와 일치\n5. SHOW INDEX 결과에 정의된 모든 인덱스 존재\n6. downgrade/upgrade 롤백 사이클 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "DB CRUD 유틸리티 함수 및 단위 테스트 작성",
+            "description": "ClusterRequest와 ClusterInfo 모델에 대한 CRUD 유틸리티 함수를 구현하고 pytest 기반 단위 테스트를 작성합니다.",
+            "dependencies": [
+              5
+            ],
+            "details": "1. backend/db/crud.py 파일 생성:\n   - create_cluster_request(session, request_data: dict) -> ClusterRequest\n   - get_cluster_request(session, request_no: int) -> Optional[ClusterRequest]\n   - get_cluster_requests_by_user(session, user: str) -> List[ClusterRequest]\n   - update_cluster_request_status(session, request_no: int, status: str) -> ClusterRequest\n   - create_cluster_info(session, info_data: dict) -> ClusterInfo\n   - get_cluster_info(session, info_no: int) -> Optional[ClusterInfo]\n   - get_cluster_info_by_request(session, request_no: int) -> Optional[ClusterInfo]\n   - update_cluster_info(session, info_no: int, update_data: dict) -> ClusterInfo\n   - soft_delete_cluster_info(session, info_no: int) -> ClusterInfo  # deleted_at 설정\n2. tests/test_db_crud.py 작성:\n   - pytest fixture: 테스트용 SQLite 인메모리 DB 또는 테스트 MySQL 컨테이너\n   - test_create_cluster_request: 생성 및 조회 확인\n   - test_update_request_status: 상태 변경 및 updated_at 갱신 확인\n   - test_create_cluster_info: 생성 및 조회 확인\n   - test_soft_delete_cluster_info: deleted_at 설정 확인\n3. conftest.py에 DB 세션 fixture 추가",
+            "status": "pending",
+            "testStrategy": "1. pytest tests/test_db_crud.py 전체 통과\n2. CRUD 함수별 정상 케이스 및 예외 케이스 커버\n3. 트랜잭션 롤백 후 데이터 정리 확인\n4. updated_at 자동 갱신 동작 확인\n5. soft delete 시 deleted_at 타임스탬프 설정 확인\n6. 테스트 커버리지 80% 이상 달성",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 6,
+        "recommendedSubtasks": 6,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) SQLModel 엔진/세션 팩토리 구현 (backend/db/session.py), (2) ClusterRequest 모델 정의 (인덱스, 기본값, 타임스탬프 포함), (3) ClusterInfo 모델 정의 (인덱스, nullable 필드, 타임스탬프 포함), (4) Alembic 초기화 및 env.py 설정 (SQLModel 메타데이터 연동), (5) 초기 마이그레이션 생성 및 테스트, (6) DB CRUD 유틸리티 함수 및 단위 테스트 작성"
+      },
+      {
+        "id": "3",
+        "title": "YAML 프리셋 관리 시스템 구현",
+        "description": "고도몰/샵바이/공통 서비스별 MySQL 설정 YAML 프리셋 로더 및 API 엔드포인트 구현",
+        "details": "1. backend/config/presets/ 디렉토리에 YAML 파일 생성:\n   - godomall.yaml: 고도몰 MySQL 설정 (my.cnf 파라미터)\n   - shopby.yaml: 샵바이 MySQL 설정\n   - common.yaml: 공통 MySQL 설정\n   - YAML 구조 예시:\n     ```yaml\n     service: godomall\n     namespace: godomall\n     mysql_config: |\n       [mysqld]\n       innodb_buffer_pool_size=2G\n       max_connections=500\n       ...\n     ```\n2. backend/models/preset.py에 Pydantic 모델 정의:\n   - PresetConfig: service, namespace, mysql_config\n   - PresetListResponse: presets 목록\n3. backend/services/preset_manager.py에 프리셋 로더 구현:\n   - load_presets() 함수: YAML 파일 파싱, 서비스명→namespace 매핑 딕셔너리 반환\n   - get_preset_by_service(service: str) 함수\n   - 서비스명 매핑: \"고도몰\"→\"godomall\", \"샵바이\"→\"shopby\", \"공통\"→\"common\"\n   - YAML 파싱 오류 처리 및 로깅\n4. backend/routers/presets.py에 API 라우터 구현:\n   - GET /api/v1/presets: 전체 프리셋 목록 반환\n   - GET /api/v1/presets/{service}: 특정 서비스 프리셋 상세 반환\n   - 404 처리 (존재하지 않는 서비스)\n5. backend/main.py에 프리셋 라우터 등록",
+        "testStrategy": "1. YAML 로드 단위 테스트: 각 프리셋 파일 파싱 성공 확인\n2. 유효하지 않은 YAML 에러 처리 테스트\n3. GET /api/v1/presets API 테스트: 전체 목록 반환 확인\n4. GET /api/v1/presets/godomall API 테스트: 고도몰 프리셋 상세 반환 확인\n5. 존재하지 않는 서비스 404 테스트",
+        "priority": "medium",
+        "dependencies": [
+          "1"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "서비스별 YAML 프리셋 파일 작성",
+            "description": "backend/config/presets/ 디렉토리에 고도몰, 샵바이, 공통 서비스용 MySQL 설정 YAML 프리셋 파일 생성",
+            "dependencies": [],
+            "details": "1. backend/config/presets/ 디렉토리 구조 생성\n2. godomall.yaml 작성:\n   - service: godomall\n   - namespace: godomall\n   - mysql_config: 고도몰 최적화 my.cnf 설정 (innodb_buffer_pool_size, max_connections, innodb_log_file_size 등)\n3. shopby.yaml 작성:\n   - service: shopby\n   - namespace: shopby\n   - mysql_config: 샵바이 최적화 my.cnf 설정\n4. common.yaml 작성:\n   - service: common\n   - namespace: common\n   - mysql_config: 범용 MySQL 설정\n5. 각 YAML 파일에 서비스 특성에 맞는 MySQL 파라미터 구성 (character-set, collation, innodb 설정 등 포함)",
+            "status": "pending",
+            "testStrategy": "1. 각 YAML 파일이 유효한 YAML 문법인지 python yaml.safe_load()로 파싱 테스트\n2. 필수 필드(service, namespace, mysql_config) 존재 여부 확인\n3. mysql_config 내용이 유효한 my.cnf 형식인지 검증",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Pydantic 모델 정의 (PresetConfig, PresetListResponse)",
+            "description": "backend/models/preset.py에 프리셋 관련 Pydantic 모델 스키마 정의",
+            "dependencies": [
+              1
+            ],
+            "details": "1. backend/models/preset.py 파일 생성\n2. PresetConfig 모델 정의:\n   - service: str (서비스명: godomall, shopby, common)\n   - namespace: str (Kubernetes namespace)\n   - mysql_config: str (my.cnf 설정 내용 - multiline string)\n3. PresetListResponse 모델 정의:\n   - presets: List[PresetConfig] (프리셋 목록)\n   - count: int (총 프리셋 수, Optional)\n4. 서비스명 Enum 정의 (선택적):\n   - ServiceType: Literal['godomall', 'shopby', 'common']\n5. 모델에 Field 설명 및 예시 추가 (OpenAPI 문서화용)",
+            "status": "pending",
+            "testStrategy": "1. PresetConfig 모델 인스턴스 생성 단위 테스트 (유효한 데이터)\n2. 필수 필드 누락 시 ValidationError 발생 확인\n3. PresetListResponse에 여러 PresetConfig 포함 테스트\n4. JSON 직렬화/역직렬화 동작 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "PresetManager 서비스 구현",
+            "description": "backend/services/preset_manager.py에 YAML 프리셋 로더 및 서비스명 매핑 로직 구현",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "1. backend/services/preset_manager.py 파일 생성\n2. PresetManager 클래스 구현:\n   - __init__: presets 캐시 딕셔너리 초기화\n   - _get_presets_dir(): 프리셋 디렉토리 경로 반환\n   - load_presets(): YAML 파일 파싱 후 서비스명→PresetConfig 딕셔너리 반환\n   - get_preset_by_service(service: str): 특정 서비스 프리셋 반환\n   - get_all_presets(): 전체 프리셋 목록 반환\n3. 서비스명 매핑 구현:\n   - SERVICE_NAME_MAP: Dict = {'고도몰': 'godomall', '샵바이': 'shopby', '공통': 'common'}\n   - normalize_service_name(name: str) 함수\n4. 에러 처리 및 로깅:\n   - YAML 파싱 오류 시 logging.error() 및 예외 처리\n   - 파일 미존재 시 명확한 에러 메시지\n5. 싱글톤 또는 의존성 주입 패턴으로 인스턴스 관리",
+            "status": "pending",
+            "testStrategy": "1. load_presets() 단위 테스트: 모든 YAML 파일 로드 성공 확인\n2. get_preset_by_service() 테스트: 존재하는 서비스 → 프리셋 반환, 미존재 → None 반환\n3. 서비스명 매핑 테스트: '고도몰' → 'godomall' 변환 확인\n4. 유효하지 않은 YAML 파일에 대한 에러 핸들링 테스트 (mock 활용)\n5. 캐싱 동작 확인 (동일 요청 시 재파싱 방지)",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "프리셋 API 라우터 구현 및 통합 테스트",
+            "description": "backend/routers/presets.py에 프리셋 조회 API 엔드포인트 구현 및 main.py 등록",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "1. backend/routers/presets.py 파일 생성\n2. APIRouter 인스턴스 생성 (prefix='/api/v1/presets', tags=['presets'])\n3. GET /api/v1/presets 엔드포인트:\n   - 전체 프리셋 목록 반환\n   - response_model=PresetListResponse\n4. GET /api/v1/presets/{service} 엔드포인트:\n   - 특정 서비스 프리셋 상세 반환\n   - response_model=PresetConfig\n   - 404 처리: HTTPException(status_code=404, detail='프리셋을 찾을 수 없습니다')\n5. PresetManager 의존성 주입 (Depends 사용)\n6. backend/main.py에 라우터 등록:\n   - app.include_router(presets_router)\n7. OpenAPI 문서 자동 생성 확인",
+            "status": "pending",
+            "testStrategy": "1. GET /api/v1/presets API 테스트:\n   - 상태코드 200 및 전체 프리셋 목록 반환 확인\n   - response JSON 구조 검증\n2. GET /api/v1/presets/godomall 테스트:\n   - 고도몰 프리셋 상세 정보 반환 확인\n   - mysql_config 필드 내용 검증\n3. GET /api/v1/presets/nonexistent 테스트:\n   - 404 상태코드 반환 확인\n4. TestClient를 활용한 통합 테스트 작성",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 4,
+        "recommendedSubtasks": 4,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) 서비스별 YAML 프리셋 파일 작성 (godomall.yaml, shopby.yaml, common.yaml - MySQL 설정 포함), (2) Pydantic 모델 정의 (PresetConfig, PresetListResponse), (3) PresetManager 서비스 구현 (YAML 파싱, 서비스명→namespace 매핑, 캐싱), (4) 프리셋 API 라우터 구현 (GET /presets, GET /presets/{service}) 및 테스트"
+      },
+      {
+        "id": "4",
+        "title": "Percona Everest API 클라이언트 및 JWT 토큰 관리 구현",
+        "description": "Everest REST API 통신 클라이언트, JWT 자동 발급/캐싱/갱신, DB 클러스터 CRUD 메서드 구현",
+        "details": "1. backend/clients/everest_client.py에 EverestClient 클래스 구현:\n   - __init__: Settings에서 EVEREST_URL, username, password 로드, httpx.AsyncClient 생성\n   - _token: Optional[str] (메모리 캐싱)\n   - _token_expires_at: Optional[datetime] (만료 시간 추적)\n   - async _get_token() 메서드:\n     - 토큰이 없거나 만료 임박 시 POST {EVEREST_URL}/v1/session (JSON: {\"username\", \"password\"}) 호출\n     - 응답에서 JWT 토큰 추출 및 캐싱, 만료 시간 계산 (JWT 디코드 또는 기본 1시간 가정)\n   - async _request(method, endpoint, **kwargs) 메서드:\n     - 토큰 자동 첨부: headers[\"Authorization\"] = f\"Bearer {await self._get_token()}\"\n     - httpx 호출, 401 시 토큰 강제 갱신 후 재시도\n   - async create_cluster(namespace, spec) 메서드:\n     - POST {EVEREST_URL}/v1/namespaces/{namespace}/database-clusters\n     - spec: {\"name\", \"engine\": {\"type\", \"version\", \"replicas\", \"resources\", \"storage\", \"config\"}}\n     - 응답 파싱 및 반환\n   - async get_clusters(namespace) 메서드: GET .../database-clusters\n   - async get_cluster(namespace, name) 메서드: GET .../database-clusters/{name}\n   - async delete_cluster(namespace, name) 메서드: DELETE .../database-clusters/{name}\n   - async get_credentials(namespace, name) 메서드:\n     - GET .../database-clusters/{name}/credentials\n     - 응답: {\"host\", \"port\", \"username\", \"password\", \"connectionUrl\"}\n   - 에러 핸들링: httpx.HTTPStatusError 처리, 로깅\n2. 타임아웃 설정: httpx.Timeout(30.0)\n3. 재시도 로직: 401 외 5xx 에러 시 exponential backoff 재시도 (선택적)",
+        "testStrategy": "1. 토큰 발급 단위 테스트 (mock): POST /v1/session 호출 확인\n2. 토큰 캐싱 테스트: 두 번째 요청 시 캐시된 토큰 사용 확인\n3. 토큰 만료 갱신 테스트 (mock): 만료된 토큰 자동 갱신 확인\n4. Everest API CRUD 통합 테스트 (mock):\n   - create_cluster 호출 시 POST 요청 확인\n   - get_clusters, get_cluster, delete_cluster, get_credentials 호출 확인\n5. 401 에러 재시도 테스트: 토큰 만료 시 갱신 후 재시도 확인",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "EverestClient 클래스 초기화 및 httpx AsyncClient 설정",
+            "description": "Settings에서 Everest API 연결 정보를 로드하고, httpx.AsyncClient를 적절한 타임아웃과 함께 초기화하는 EverestClient 클래스의 기본 구조를 구현합니다.",
+            "dependencies": [],
+            "details": "1. backend/clients/everest_client.py 파일 생성\n2. EverestClient 클래스 정의:\n   - __init__(self, settings: Settings) 메서드 구현\n   - Settings에서 EVEREST_URL, EVEREST_USERNAME, EVEREST_PASSWORD 로드\n   - httpx.AsyncClient 인스턴스 생성 (timeout=httpx.Timeout(30.0))\n   - _token: Optional[str] = None 초기화\n   - _token_expires_at: Optional[datetime] = None 초기화\n   - _client: httpx.AsyncClient 저장\n3. async context manager 패턴 구현 (__aenter__, __aexit__) 또는 close() 메서드\n4. 기본 로깅 설정 (logger = logging.getLogger(__name__))",
+            "status": "pending",
+            "testStrategy": "1. Settings mock으로 EverestClient 인스턴스 생성 테스트\n2. httpx.AsyncClient가 올바른 타임아웃(30초)으로 설정되었는지 확인\n3. 초기 상태에서 _token과 _token_expires_at이 None인지 확인\n4. context manager 사용 시 클라이언트가 정상적으로 열리고 닫히는지 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "JWT 토큰 발급 메서드 구현 (POST /v1/session)",
+            "description": "Everest API의 세션 엔드포인트를 호출하여 JWT 토큰을 발급받는 _authenticate() 메서드를 구현합니다.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. async _authenticate() 메서드 구현:\n   - POST {EVEREST_URL}/v1/session 엔드포인트 호출\n   - 요청 본문: {\"username\": self._username, \"password\": self._password}\n   - Content-Type: application/json 헤더 설정\n2. 응답 파싱:\n   - 성공 시 응답 JSON에서 토큰 추출 (예: response.json()[\"token\"] 또는 response.text)\n   - JWT 토큰 형식 검증 (선택적)\n3. 에러 처리:\n   - 401 Unauthorized: 인증 실패 예외 발생\n   - 기타 HTTP 에러: httpx.HTTPStatusError 처리\n   - 네트워크 에러: httpx.RequestError 처리\n4. 로깅: 토큰 발급 시도 및 결과 로깅 (토큰 값은 마스킹)",
+            "status": "pending",
+            "testStrategy": "1. httpx 응답 mock으로 성공적인 토큰 발급 테스트\n2. 잘못된 자격 증명으로 401 에러 처리 테스트\n3. 서버 연결 실패 시 예외 처리 테스트\n4. 응답에서 토큰이 올바르게 추출되는지 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "토큰 캐싱 및 만료 관리 메커니즘 구현",
+            "description": "JWT 토큰의 메모리 캐싱과 만료 시간 추적을 통해 불필요한 토큰 재발급을 방지하는 _get_token() 메서드를 구현합니다.",
+            "dependencies": [
+              2
+            ],
+            "details": "1. async _get_token() 메서드 구현:\n   - 캐시된 토큰 유효성 확인:\n     a. _token이 None이면 새로 발급\n     b. _token_expires_at이 None이면 새로 발급\n     c. 현재 시간 + 버퍼(60초) > _token_expires_at이면 갱신\n   - 유효한 토큰이 있으면 캐시된 토큰 반환\n2. 토큰 만료 시간 계산:\n   - JWT 디코드하여 exp 클레임 추출 (PyJWT 또는 수동 파싱)\n   - exp가 없으면 기본값 1시간 후로 설정\n   - datetime.fromtimestamp(exp, tz=timezone.utc)로 변환\n3. 토큰 갱신 로직:\n   - _authenticate() 호출하여 새 토큰 발급\n   - _token과 _token_expires_at 업데이트\n4. 스레드 안전성: asyncio.Lock()으로 동시 갱신 방지 (선택적)",
+            "status": "pending",
+            "testStrategy": "1. 첫 번째 요청 시 토큰 발급 확인\n2. 두 번째 요청 시 캐시된 토큰 사용 확인 (_authenticate 호출 안 됨)\n3. 만료 임박 토큰(60초 이내) 자동 갱신 테스트\n4. 만료된 토큰 자동 갱신 테스트\n5. JWT exp 클레임 파싱 정확성 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "공통 요청 메서드 구현 (Authorization 헤더 및 401 재시도)",
+            "description": "모든 API 요청에 토큰을 자동 첨부하고, 401 에러 시 토큰을 갱신하여 재시도하는 _request() 메서드를 구현합니다.",
+            "dependencies": [
+              3
+            ],
+            "details": "1. async _request(method: str, endpoint: str, **kwargs) 메서드 구현:\n   - URL 구성: f\"{self._base_url}{endpoint}\"\n   - 토큰 자동 첨부:\n     a. token = await self._get_token()\n     b. headers = kwargs.pop(\"headers\", {})\n     c. headers[\"Authorization\"] = f\"Bearer {token}\"\n   - httpx 요청 실행: self._client.request(method, url, headers=headers, **kwargs)\n2. 401 에러 재시도 로직:\n   - response.status_code == 401인 경우:\n     a. self._token = None으로 캐시 무효화\n     b. 새 토큰으로 요청 재시도 (최대 1회)\n   - 재시도 후에도 401이면 예외 발생\n3. 응답 처리:\n   - response.raise_for_status() 호출\n   - response 객체 반환\n4. 로깅: 요청 method, endpoint, 상태 코드 로깅",
+            "status": "pending",
+            "testStrategy": "1. 정상 요청 시 Authorization 헤더 포함 확인\n2. 401 응답 시 토큰 갱신 후 재시도 확인\n3. 재시도 후 성공 케이스 테스트\n4. 재시도 후에도 401인 경우 예외 발생 테스트\n5. 기타 HTTP 에러(404, 500) 전파 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "클러스터 CRUD 메서드 구현 (create/get/delete/credentials)",
+            "description": "Percona Everest API의 데이터베이스 클러스터 생성, 조회, 삭제 및 접속 정보 조회 메서드를 구현합니다.",
+            "dependencies": [
+              4
+            ],
+            "details": "1. async create_cluster(namespace: str, spec: dict) -> dict:\n   - POST /v1/namespaces/{namespace}/database-clusters\n   - body: spec (name, engine 타입/버전/replicas/resources/storage/config 포함)\n   - 응답 JSON 반환\n2. async get_clusters(namespace: str) -> list[dict]:\n   - GET /v1/namespaces/{namespace}/database-clusters\n   - 클러스터 목록 반환\n3. async get_cluster(namespace: str, name: str) -> dict:\n   - GET /v1/namespaces/{namespace}/database-clusters/{name}\n   - 단일 클러스터 정보 반환\n4. async delete_cluster(namespace: str, name: str) -> None:\n   - DELETE /v1/namespaces/{namespace}/database-clusters/{name}\n   - 삭제 성공 확인\n5. async get_credentials(namespace: str, name: str) -> dict:\n   - GET /v1/namespaces/{namespace}/database-clusters/{name}/credentials\n   - 응답: {\"host\", \"port\", \"username\", \"password\", \"connectionUrl\"} 반환\n6. 각 메서드에 적절한 타입 힌트 및 독스트링 추가",
+            "status": "pending",
+            "testStrategy": "1. create_cluster: POST 요청 본문 및 엔드포인트 확인\n2. get_clusters: 목록 응답 파싱 테스트\n3. get_cluster: 단일 클러스터 조회 테스트\n4. delete_cluster: DELETE 요청 및 성공 응답 테스트\n5. get_credentials: 접속 정보 응답 구조 테스트\n6. 존재하지 않는 클러스터 조회 시 404 에러 처리 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "재시도 로직 및 에러 핸들링 구현 (exponential backoff)",
+            "description": "5xx 서버 에러 및 네트워크 오류에 대한 exponential backoff 재시도 로직과 포괄적인 에러 핸들링을 구현합니다.",
+            "dependencies": [
+              4,
+              5
+            ],
+            "details": "1. _request() 메서드에 재시도 로직 추가:\n   - 재시도 대상: 5xx 에러 (500, 502, 503, 504), 네트워크 타임아웃\n   - 최대 재시도 횟수: 3회\n   - Exponential backoff: 1초, 2초, 4초 (base=1, factor=2)\n   - jitter 추가: random.uniform(0, 0.5) 초\n2. 커스텀 예외 클래스 정의:\n   - EverestClientError: 기본 예외 클래스\n   - EverestAuthenticationError: 인증 실패\n   - EverestNotFoundError: 404 에러\n   - EverestServerError: 5xx 에러 (재시도 소진 후)\n3. 에러 로깅 강화:\n   - 재시도 시도 및 대기 시간 로깅\n   - 최종 실패 시 상세 에러 정보 로깅\n4. 테스트용 재시도 설정 오버라이드 지원 (max_retries, base_delay 파라미터)",
+            "status": "pending",
+            "testStrategy": "1. 5xx 에러 발생 시 재시도 동작 확인 (3회 시도)\n2. 재시도 간 대기 시간이 exponential backoff 패턴 따르는지 확인\n3. 재시도 후 성공 케이스 테스트\n4. 모든 재시도 실패 시 EverestServerError 발생 확인\n5. 4xx 에러(401 제외)는 재시도 없이 즉시 실패 확인\n6. 커스텀 예외 클래스별 적절한 에러 정보 포함 확인",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 7,
+        "recommendedSubtasks": 6,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) EverestClient 클래스 초기화 및 httpx AsyncClient 설정, (2) JWT 토큰 발급 메서드 구현 (POST /v1/session, 토큰 파싱), (3) 토큰 캐싱 및 만료 관리 메커니즘 구현, (4) 공통 요청 메서드 구현 (Authorization 헤더 자동 첨부, 401 재시도 로직), (5) 클러스터 CRUD 메서드 구현 (create/get/delete/credentials), (6) 재시도 로직 및 에러 핸들링 (exponential backoff) 테스트"
+      },
+      {
+        "id": "5",
+        "title": "Ollama LLM 클라이언트 및 자연어 파라미터 추출기 구현",
+        "description": "Ollama API 통신 클라이언트 및 자연어 요청을 구조화된 DB 생성 파라미터 JSON으로 변환하는 파서 구현",
+        "details": "1. backend/clients/ollama_client.py에 OllamaClient 클래스 구현:\n   - __init__: Settings에서 OLLAMA_URL 로드 (기본값: http://localhost:11434)\n   - import ollama\n   - async chat(prompt: str, model: str = \"llama3.1:8b\") 메서드:\n     - ollama.chat(model=model, messages=[{\"role\": \"user\", \"content\": prompt}]) 호출\n     - 응답에서 message.content 추출 및 반환\n     - 타임아웃 처리: asyncio.wait_for(chat_call, timeout=60.0)\n     - 에러 핸들링: ollama.RequestError 등\n2. backend/prompts/parse_request.py에 프롬프트 템플릿 정의:\n   - PARSE_REQUEST_PROMPT: str 변수\n   - 내용: \"다음 자연어 요청에서 DB 생성 파라미터를 JSON으로 추출하세요. 필수 필드: service(godomall/shopby/common), engine(pxc/postgresql/mongodb), version, replicas(기본값 3), cpu(기본값 1), memory(기본값 2G), storage(기본값 25G). 예시: '고도몰용 MySQL 8.0 하나 만들어줘' → {\\\"service\\\": \\\"godomall\\\", \\\"engine\\\": \\\"pxc\\\", \\\"version\\\": \\\"8.0\\\", \\\"replicas\\\": 1, \\\"cpu\\\": 1, \\\"memory\\\": \\\"2G\\\", \\\"storage\\\": \\\"25G\\\"}. JSON만 반환하고 다른 텍스트는 포함하지 마세요.\"\n3. backend/services/llm_parser.py에 자연어 파서 구현:\n   - async parse_natural_language(text: str) 함수:\n     - OllamaClient 인스턴스 생성\n     - 프롬프트 템플릿에 자연어 텍스트 삽입\n     - LLM 호출: response = await ollama_client.chat(prompt)\n     - JSON 파싱: json.loads(response) 또는 정규식으로 JSON 블록 추출\n     - 파싱 실패 시 기본값 적용 및 로깅: {\"service\": \"common\", \"engine\": \"pxc\", \"version\": \"8.0\", \"replicas\": 3, \"cpu\": 1, \"memory\": \"2G\", \"storage\": \"25G\"}\n     - 누락 필드 기본값 적용\n     - 반환: 구조화된 파라미터 딕셔너리\n4. backend/models/cluster.py에 Pydantic 모델 추가:\n   - ClusterCreateParams: service, engine, version, replicas, cpu, memory, storage (기본값 포함)",
+        "testStrategy": "1. Ollama 호출 단위 테스트 (mock): chat 메서드 호출 및 응답 파싱 확인\n2. 타임아웃 처리 테스트: 60초 초과 시 예외 발생 확인\n3. 자연어 파싱 테스트 (mock):\n   - \"고도몰용 MySQL 8.0 하나 만들어줘\" → {\"service\": \"godomall\", \"engine\": \"pxc\", \"version\": \"8.0\", \"replicas\": 1}\n   - \"샵바이 PostgreSQL 15 3대 만들어줘\" → {\"service\": \"shopby\", \"engine\": \"postgresql\", \"version\": \"15\", \"replicas\": 3}\n4. JSON 파싱 실패 시 기본값 적용 테스트\n5. 누락 필드 기본값 테스트",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "OllamaClient 클래스 구현 (비동기 chat 메서드 및 에러 핸들링)",
+            "description": "Ollama API와 통신하는 OllamaClient 클래스를 구현합니다. Settings에서 OLLAMA_URL을 로드하고, async chat 메서드로 LLM 호출, 타임아웃 처리, 에러 핸들링을 포함합니다.",
+            "dependencies": [],
+            "details": "1. backend/clients/ollama_client.py 파일 생성\n2. OllamaClient 클래스 구현:\n   - __init__: Settings에서 OLLAMA_URL 로드 (기본값: http://localhost:11434)\n   - import ollama 라이브러리 사용\n3. async chat(prompt: str, model: str = \"llama3.1:8b\") 메서드 구현:\n   - ollama.chat(model=model, messages=[{\"role\": \"user\", \"content\": prompt}]) 호출\n   - 응답에서 message.content 추출 및 반환\n4. 타임아웃 처리:\n   - asyncio.wait_for(chat_call, timeout=60.0) 적용\n   - asyncio.TimeoutError 발생 시 적절한 예외 처리\n5. 에러 핸들링:\n   - ollama.RequestError 등 라이브러리 예외 처리\n   - 연결 실패 시 재시도 로직 (선택적)\n   - 적절한 로깅 추가",
+            "status": "pending",
+            "testStrategy": "1. OllamaClient 인스턴스 생성 테스트 (설정 로드 확인)\n2. chat 메서드 mock 테스트: 정상 응답 시 message.content 반환 확인\n3. 타임아웃 테스트: 60초 초과 시 TimeoutError 발생 확인\n4. 에러 핸들링 테스트: ollama.RequestError 발생 시 적절한 예외 처리 확인\n5. 잘못된 URL 설정 시 연결 실패 처리 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "자연어 파싱 프롬프트 템플릿 설계 및 최적화 (PARSE_REQUEST_PROMPT)",
+            "description": "LLM이 자연어 요청을 구조화된 DB 생성 파라미터 JSON으로 변환할 수 있도록 최적화된 프롬프트 템플릿을 설계합니다.",
+            "dependencies": [],
+            "details": "1. backend/prompts/ 디렉토리 생성\n2. backend/prompts/parse_request.py 파일 생성\n3. PARSE_REQUEST_PROMPT 변수 정의:\n   - 목적: 자연어 요청에서 DB 생성 파라미터 추출\n   - 필수 필드 명시: service(godomall/shopby/common), engine(pxc/postgresql/mongodb), version, replicas, cpu, memory, storage\n   - 각 필드의 기본값 명시: replicas=3, cpu=1, memory=2G, storage=25G\n4. 프롬프트 최적화:\n   - 다양한 자연어 표현 예시 포함 ('하나'→1, '3대'→3, '고도몰용'→godomall)\n   - JSON만 반환하도록 명확한 지시\n   - 마크다운 코드 블록 사용 금지 지시\n5. 서비스별 키워드 매핑 가이드:\n   - 고도몰/godo/godomall → godomall\n   - 샵바이/shopby → shopby\n   - MySQL/PXC → pxc, PostgreSQL/Postgres → postgresql, MongoDB/Mongo → mongodb",
+            "status": "pending",
+            "testStrategy": "1. 프롬프트 템플릿 로드 테스트: 변수 import 및 문자열 확인\n2. 다양한 입력에 대한 프롬프트 생성 테스트 (문자열 포매팅 확인)\n3. LLM 응답 품질 테스트 (실제 Ollama 또는 mock):\n   - '고도몰용 MySQL 8.0 하나 만들어줘' → 올바른 JSON 생성 확인\n   - '샵바이 PostgreSQL 15 3대' → 올바른 JSON 생성 확인\n4. 프롬프트에 포함된 모든 필수 필드 존재 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "LLM 응답 JSON 파싱 로직 구현 (정규식 기반 JSON 추출 포함)",
+            "description": "LLM 응답에서 JSON을 안정적으로 추출하는 파싱 로직을 구현합니다. 마크다운 코드 블록 처리, 불완전 JSON 처리 등 방어적 프로그래밍을 포함합니다.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "1. backend/services/llm_parser.py 파일 생성\n2. JSON 추출 유틸리티 함수 구현:\n   - extract_json_from_response(response: str) -> Optional[dict]\n   - 우선순위 기반 추출:\n     a) 직접 json.loads() 시도\n     b) 마크다운 코드 블록 (```json ... ```) 내부 추출\n     c) { } 패턴 정규식 추출: re.search(r'\\{[^{}]*\\}', response)\n     d) 중첩 JSON 처리를 위한 개선된 정규식\n3. JSON 정규식 패턴:\n   - 단순 패턴: r'\\{[^{}]*\\}'\n   - 중첩 지원 패턴: 재귀적 매칭 또는 스택 기반 파싱\n4. 파싱 실패 시 로깅:\n   - 원본 응답 기록\n   - 파싱 시도 단계별 실패 이유 기록\n5. 빈 응답, None 처리",
+            "status": "pending",
+            "testStrategy": "1. 순수 JSON 문자열 파싱 테스트: '{\"key\": \"value\"}'\n2. 마크다운 코드 블록 포함 응답 테스트: '```json\\n{\"key\": \"value\"}\\n```'\n3. 앞뒤 텍스트 포함 응답 테스트: '다음은 결과입니다: {\"key\": \"value\"} 입니다.'\n4. 불완전 JSON 테스트: '{\"key\": \"value\"' (실패 처리 확인)\n5. 빈 문자열 및 None 입력 테스트\n6. 중첩 JSON 테스트: '{\"outer\": {\"inner\": \"value\"}}'",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "기본값 적용 및 필드 검증 로직 구현",
+            "description": "파싱된 JSON에 누락된 필드에 대해 기본값을 적용하고, 필드 값의 유효성을 검증하는 로직을 구현합니다.",
+            "dependencies": [
+              3
+            ],
+            "details": "1. backend/services/llm_parser.py에 apply_defaults_and_validate() 함수 추가:\n2. 기본값 정의:\n   - service: 'common'\n   - engine: 'pxc'\n   - version: '8.0'\n   - replicas: 3\n   - cpu: 1\n   - memory: '2G'\n   - storage: '25G'\n3. 필드 검증 로직:\n   - service: ['godomall', 'shopby', 'common'] 중 하나\n   - engine: ['pxc', 'postgresql', 'mongodb'] 중 하나\n   - replicas: 1 이상 정수\n   - cpu: 1 이상 정수\n   - memory: 숫자+단위 형식 (예: '2G', '4Gi', '512M')\n   - storage: 숫자+단위 형식\n4. async parse_natural_language(text: str) 메인 함수 구현:\n   - OllamaClient 인스턴스 생성\n   - 프롬프트 템플릿에 자연어 텍스트 삽입\n   - LLM 호출 및 응답 파싱\n   - 기본값 적용 및 검증\n   - 최종 파라미터 딕셔너리 반환\n5. 파싱 완전 실패 시 전체 기본값 반환 및 경고 로깅",
+            "status": "pending",
+            "testStrategy": "1. 완전한 JSON 입력 시 기본값 미적용 확인\n2. 부분 누락 JSON 테스트: {\"service\": \"godomall\"} → 나머지 필드 기본값 적용 확인\n3. 완전 누락 (빈 dict) 테스트: 모든 기본값 적용 확인\n4. 잘못된 service 값 테스트: 'invalid' → 'common'으로 대체 또는 에러\n5. replicas 음수 값 테스트: 검증 실패 처리 확인\n6. memory/storage 형식 검증 테스트: '2G', '2Gi', '2GB' 등 다양한 형식",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "ClusterCreateParams Pydantic 모델 및 통합 테스트 케이스 작성",
+            "description": "구조화된 DB 생성 파라미터를 위한 ClusterCreateParams Pydantic 모델을 정의하고, 전체 파싱 파이프라인에 대한 통합 테스트를 작성합니다.",
+            "dependencies": [
+              4
+            ],
+            "details": "1. backend/models/cluster.py 파일 생성 (또는 기존 파일에 추가)\n2. ClusterCreateParams Pydantic 모델 정의:\n   - service: Literal['godomall', 'shopby', 'common'] = 'common'\n   - engine: Literal['pxc', 'postgresql', 'mongodb'] = 'pxc'\n   - version: str = '8.0'\n   - replicas: int = Field(default=3, ge=1)\n   - cpu: int = Field(default=1, ge=1)\n   - memory: str = '2G'\n   - storage: str = '25G'\n3. Pydantic validator 추가:\n   - memory/storage 형식 검증 (정규식: r'^\\d+[GMKTi]*$')\n   - version 형식 검증 (major.minor 형식)\n4. tests/test_llm_parser.py 테스트 파일 생성:\n   - OllamaClient mock 설정\n   - 다양한 자연어 입력 테스트 케이스:\n     a) '고도몰용 MySQL 8.0 하나 만들어줘'\n     b) '샵바이 PostgreSQL 15 3대 만들어줘'\n     c) '몽고DB 6.0 클러스터 5대, CPU 2코어, 메모리 4G'\n     d) 'DB 하나 만들어줘' (최소 정보, 기본값 테스트)\n5. 통합 테스트: 자연어 → LLM 호출 → JSON 파싱 → 기본값 적용 → ClusterCreateParams 변환 전체 플로우",
+            "status": "pending",
+            "testStrategy": "1. ClusterCreateParams 모델 인스턴스 생성 테스트 (기본값 확인)\n2. 유효한 입력으로 모델 생성 테스트\n3. 유효하지 않은 입력 시 ValidationError 발생 테스트:\n   - replicas=0 (ge=1 위반)\n   - service='invalid' (Literal 위반)\n4. 통합 테스트 (mock LLM):\n   - '고도몰용 MySQL 8.0 하나' → ClusterCreateParams(service='godomall', engine='pxc', version='8.0', replicas=1, ...)\n   - '샵바이 PostgreSQL 15 3대' → ClusterCreateParams(service='shopby', engine='postgresql', version='15', replicas=3, ...)\n5. LLM 응답 실패 시 기본값 적용 후 모델 생성 테스트",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 6,
+        "recommendedSubtasks": 5,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) OllamaClient 클래스 구현 (chat 메서드, 타임아웃 처리, 에러 핸들링), (2) 자연어 파싱 프롬프트 템플릿 설계 및 최적화 (PARSE_REQUEST_PROMPT), (3) LLM 응답 JSON 파싱 로직 구현 (정규식 기반 JSON 추출 포함), (4) 기본값 적용 및 필드 검증 로직 구현, (5) ClusterCreateParams Pydantic 모델 및 파싱 테스트 케이스 작성"
+      },
+      {
+        "id": "6",
+        "title": "DB 클러스터 프로비저닝 오케스트레이션 서비스 구현",
+        "description": "자연어 파싱 → 프리셋 적용 → Everest API 호출 → 메타 DB 저장까지 전체 클러스터 생성 워크플로우 구현",
+        "details": "1. backend/services/provisioner.py에 ProvisioningService 클래스 구현:\n   - __init__: EverestClient, PresetManager, DB Session 의존성\n   - async create_cluster(params: ClusterCreateParams, request_user: str, raw_request: Optional[str]) 메서드:\n     a. 서비스명 → namespace 매핑 (godomall→godomall, shopby→shopby, common→common)\n     b. 프리셋 로드: preset = preset_manager.get_preset_by_service(params.service)\n     c. 클러스터 이름 생성: f\"{params.service}-{params.engine}-{uuid.uuid4().hex[:8]}\"\n     d. Everest 클러스터 스펙 구성:\n        - name: 생성된 클러스터 이름\n        - engine.type: params.engine\n        - engine.version: params.version\n        - engine.replicas: params.replicas\n        - engine.resources: {\"cpu\": params.cpu, \"memory\": params.memory}\n        - engine.storage: {\"size\": params.storage}\n        - engine.config: preset.mysql_config (프리셋 적용)\n     e. Everest API 호출: cluster_result = await everest_client.create_cluster(namespace, spec)\n     f. 메타 DB에 cluster_request 레코드 저장:\n        - request_user, service_type, engine_type, engine_version, cluster_name, request_status='creating', raw_request\n     g. 클러스터 생성 완료 대기 (polling 또는 async task):\n        - Everest API로 상태 조회: get_cluster(namespace, name) 반복 호출\n        - status=='ready' 대기 (최대 5분, 10초 간격)\n     h. 접속 정보 조회: credentials = await everest_client.get_credentials(namespace, name)\n     i. 메타 DB에 cluster_info 레코드 저장:\n        - cluster_request_no (FK), cluster_name, everest_namespace, service_type, cluster_host, cluster_port, db_username, connection_url, preset_applied, everest_status='running'\n     j. cluster_request 상태 업데이트: request_status='running'\n     k. 반환: {\"cluster_name\", \"namespace\", \"credentials\"}\n   - 에러 처리: 각 단계 실패 시 cluster_request 상태를 'failed'로 업데이트, 롤백 (Everest 클러스터 삭제)\n2. async get_clusters(service: Optional[str]) 메서드:\n   - 메타 DB에서 cluster_info 조회 (service 필터링)\n   - Everest API로 최신 상태 동기화 (선택적)\n3. async get_cluster_status(cluster_name: str) 메서드:\n   - 메타 DB에서 cluster_info 조회\n   - Everest API로 상태 확인\n4. async delete_cluster(cluster_name: str) 메서드:\n   - 메타 DB에서 cluster_info 조회\n   - Everest API로 클러스터 삭제\n   - 메타 DB에 deleted_at 업데이트",
+        "testStrategy": "1. 통합 테스트 (mock Everest API):\n   - 자연어 파싱 → 프리셋 적용 → Everest 생성 → 메타 DB 저장 전체 플로우\n   - cluster_request, cluster_info 레코드 생성 확인\n2. 클러스터 생성 대기 테스트: 상태 polling 로직 확인\n3. 접속 정보 조회 테스트: credentials 반환 확인\n4. 에러 처리 테스트: Everest API 실패 시 cluster_request 상태 'failed' 확인\n5. 목록 조회 테스트: get_clusters 메서드 호출 확인\n6. 삭제 테스트: delete_cluster 호출 후 deleted_at 업데이트 확인",
+        "priority": "high",
+        "dependencies": [
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "ProvisioningService 클래스 설계 및 의존성 주입 구조 구현",
+            "description": "ProvisioningService 클래스의 기본 구조를 설계하고 EverestClient, PresetManager, DB Session 등 핵심 의존성을 주입받는 초기화 로직을 구현합니다.",
+            "dependencies": [],
+            "details": "backend/services/provisioner.py 파일을 생성하고 ProvisioningService 클래스를 정의합니다. __init__ 메서드에서 EverestClient(Everest API 통신), PresetManager(프리셋 관리), AsyncSession(메타 DB 세션)을 의존성으로 주입받습니다. 선택적으로 OllamaClient도 주입받아 자연어 파싱 기능을 지원합니다. 클래스 레벨에서 logger를 설정하고, 각 의존성이 None이 아닌지 검증하는 로직을 추가합니다. typing을 활용해 타입 힌트를 명확히 정의하고, ClusterCreateParams Pydantic 모델도 함께 정의합니다.",
+            "status": "pending",
+            "testStrategy": "의존성 주입 테스트: mock 객체들을 주입하여 ProvisioningService 인스턴스 생성 확인. 필수 의존성 누락 시 ValueError 발생 확인. ClusterCreateParams 모델 유효성 검증 테스트.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "서비스명→namespace 매핑 및 클러스터 이름 생성 로직 구현",
+            "description": "서비스 타입(godomall, shopby, common)을 Everest namespace로 매핑하고, 고유한 클러스터 이름을 생성하는 유틸리티 메서드를 구현합니다.",
+            "dependencies": [
+              1
+            ],
+            "details": "_get_namespace_for_service(service: str) -> str 메서드 구현: godomall→godomall, shopby→shopby, common→common 매핑. 알 수 없는 서비스 타입에 대해 ValueError 발생. _generate_cluster_name(service: str, engine: str) -> str 메서드 구현: f\"{service}-{engine}-{uuid.uuid4().hex[:8]}\" 형식으로 고유 이름 생성. 클러스터 이름이 Kubernetes 네이밍 규칙(소문자, 하이픈 허용, 63자 제한)을 준수하는지 검증하는 로직 추가. 서비스명 enum 또는 상수 정의로 타입 안전성 확보.",
+            "status": "pending",
+            "testStrategy": "매핑 테스트: 각 서비스 타입에 대해 올바른 namespace 반환 확인. 잘못된 서비스 타입 시 예외 발생 확인. 클러스터 이름 생성 테스트: 형식 검증, 고유성 테스트(100회 생성 시 중복 없음), Kubernetes 네이밍 규칙 준수 확인.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Everest 클러스터 스펙 구성 로직 구현 (프리셋 적용 포함)",
+            "description": "ClusterCreateParams와 프리셋 설정을 결합하여 Everest API에 전달할 클러스터 스펙 딕셔너리를 구성하는 로직을 구현합니다.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "_build_cluster_spec(params: ClusterCreateParams, preset: PresetConfig, cluster_name: str) -> dict 메서드 구현. 스펙 구조: {\"name\": cluster_name, \"engine\": {\"type\": params.engine, \"version\": params.version, \"replicas\": params.replicas, \"resources\": {\"cpu\": params.cpu, \"memory\": params.memory}, \"storage\": {\"size\": params.storage}, \"config\": preset.mysql_config}}. 프리셋에서 mysql_config를 가져와 engine.config에 적용. params에 명시된 값이 있으면 프리셋 기본값을 오버라이드. 스펙 유효성 검증: 필수 필드 존재 여부, replicas 범위(1-7), cpu/memory 형식 검증.",
+            "status": "pending",
+            "testStrategy": "스펙 구성 테스트: 기본 파라미터로 올바른 스펙 딕셔너리 생성 확인. 프리셋 적용 테스트: preset.mysql_config가 engine.config에 반영되는지 확인. 오버라이드 테스트: params 값이 프리셋 기본값을 덮어쓰는지 확인. 유효성 검증 테스트: 잘못된 replicas, cpu, memory 형식 시 예외 발생 확인.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "클러스터 생성 API 호출 및 cluster_request 레코드 저장 구현",
+            "description": "Everest API를 통해 클러스터 생성을 요청하고, 메타 DB의 cluster_request 테이블에 요청 정보를 저장하는 로직을 구현합니다.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "create_cluster 메서드의 핵심 흐름 구현: 1) preset_manager.get_preset_by_service(params.service)로 프리셋 로드, 2) namespace 및 cluster_name 생성, 3) 스펙 구성, 4) cluster_request 레코드 생성 (request_status='pending'), 5) Everest API 호출 전 상태를 'creating'으로 업데이트, 6) await everest_client.create_cluster(namespace, spec) 호출. DB 트랜잭션 관리: async with session.begin()으로 원자성 보장. request_user, service_type, engine_type, engine_version, cluster_name, raw_request 필드 저장. API 호출 실패 시 예외 전파 (롤백 로직은 별도 서브태스크에서 처리).",
+            "status": "pending",
+            "testStrategy": "통합 테스트 (mock Everest): create_cluster 호출 시 cluster_request 레코드 생성 확인. 상태 전이 테스트: pending→creating 상태 변경 확인. Everest API 호출 테스트: 올바른 namespace와 스펙으로 호출되는지 mock 검증. 트랜잭션 테스트: DB 저장과 API 호출의 순서 확인.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "상태 polling 메커니즘 구현 (최대 5분, 10초 간격, 타임아웃 처리)",
+            "description": "클러스터 생성 후 Everest API를 주기적으로 폴링하여 클러스터가 ready 상태가 될 때까지 대기하는 비동기 메커니즘을 구현합니다.",
+            "dependencies": [
+              4
+            ],
+            "details": "_wait_for_cluster_ready(namespace: str, cluster_name: str, timeout: int = 300, interval: int = 10) -> dict 메서드 구현. asyncio 기반 폴링 루프: while True 루프에서 everest_client.get_cluster(namespace, cluster_name) 호출, status 필드 확인. 'ready' 또는 'running' 상태면 클러스터 정보 반환. 'failed' 또는 'error' 상태면 ClusterCreationError 예외 발생. 타임아웃 처리: asyncio.wait_for 또는 수동 시간 추적으로 300초(5분) 초과 시 TimeoutError 발생. 각 폴링 사이클마다 logger.info로 현재 상태 로깅. await asyncio.sleep(interval)로 10초 대기.",
+            "status": "pending",
+            "testStrategy": "정상 폴링 테스트 (mock): 3회 폴링 후 'ready' 반환 시 성공 확인. 타임아웃 테스트: 5분 초과 시 TimeoutError 발생 확인. 실패 상태 테스트: 'failed' 상태 반환 시 ClusterCreationError 발생 확인. 폴링 간격 테스트: asyncio.sleep이 10초 간격으로 호출되는지 확인.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "credentials 조회 및 cluster_info 레코드 저장 구현",
+            "description": "클러스터가 ready 상태가 된 후 접속 정보(credentials)를 조회하고, 메타 DB의 cluster_info 테이블에 상세 정보를 저장하는 로직을 구현합니다.",
+            "dependencies": [
+              5
+            ],
+            "details": "create_cluster 메서드의 후반부 구현: 1) await everest_client.get_credentials(namespace, cluster_name)로 접속 정보 조회, 2) credentials에서 host, port, username, password, connection_url 추출, 3) cluster_info 레코드 생성: cluster_request_no(FK), cluster_name, everest_namespace, service_type, cluster_host, cluster_port, db_username, connection_url, preset_applied(프리셋 이름), everest_status='running', 4) cluster_request 상태를 'running'으로 업데이트, 5) 최종 응답 반환: {\"cluster_name\", \"namespace\", \"credentials\", \"connection_url\"}. 민감 정보(password) 처리: 로깅 시 마스킹, 저장 시 암호화 고려.",
+            "status": "pending",
+            "testStrategy": "credentials 조회 테스트 (mock): get_credentials 호출 및 응답 파싱 확인. cluster_info 저장 테스트: 모든 필드가 올바르게 저장되는지 확인. FK 관계 테스트: cluster_request_no가 유효한 FK인지 확인. 상태 업데이트 테스트: cluster_request 상태가 'running'으로 변경되는지 확인.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 7,
+            "title": "에러 처리 및 롤백 로직 구현 (실패 시 Everest 클러스터 삭제)",
+            "description": "클러스터 생성 과정에서 발생하는 다양한 에러를 처리하고, 실패 시 생성된 Everest 클러스터를 삭제하는 롤백 로직을 구현합니다.",
+            "dependencies": [
+              4,
+              5,
+              6
+            ],
+            "details": "create_cluster 메서드에 try-except-finally 구조 적용. 에러 유형별 처리: 1) Everest API 에러 (EverestAPIError): 재시도 로직 또는 즉시 실패, 2) 타임아웃 (TimeoutError): 폴링 타임아웃 처리, 3) DB 에러 (SQLAlchemyError): 트랜잭션 롤백, 4) 기타 예외: 일반 에러 처리. 롤백 로직: except 블록에서 everest_client.delete_cluster(namespace, cluster_name) 호출하여 부분 생성된 클러스터 정리. cluster_request 상태를 'failed'로 업데이트, error_message 필드에 에러 내용 저장. 커스텀 예외 클래스 정의: ClusterCreationError, ProvisioningTimeoutError, RollbackFailedError.",
+            "status": "pending",
+            "testStrategy": "Everest API 실패 테스트: API 에러 시 cluster_request 상태가 'failed'로 변경되는지 확인. 롤백 테스트: 실패 시 delete_cluster가 호출되는지 mock 검증. 타임아웃 실패 테스트: 폴링 타임아웃 시 적절한 에러 처리 확인. 롤백 실패 테스트: 롤백 중 에러 발생 시 RollbackFailedError 발생 확인. 에러 메시지 저장 테스트: error_message 필드에 상세 내용 저장 확인.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 8,
+            "title": "get_clusters, get_cluster_status, delete_cluster 메서드 구현",
+            "description": "클러스터 목록 조회, 개별 클러스터 상태 조회, 클러스터 삭제 기능을 제공하는 보조 메서드들을 구현합니다.",
+            "dependencies": [
+              1
+            ],
+            "details": "1) async get_clusters(service: Optional[str] = None) -> list[dict]: 메타 DB에서 cluster_info 조회 (service 필터링 지원), Everest API로 최신 상태 동기화 (선택적), deleted_at이 None인 레코드만 반환. 2) async get_cluster_status(cluster_name: str) -> dict: 메타 DB에서 cluster_info 조회, Everest API로 실시간 상태 확인 (get_cluster 호출), DB 상태와 Everest 상태가 다르면 DB 업데이트, 상태 정보 반환. 3) async delete_cluster(cluster_name: str) -> bool: 메타 DB에서 cluster_info 조회, Everest API로 클러스터 삭제 요청, 성공 시 cluster_info.deleted_at = datetime.utcnow() 업데이트, cluster_request 상태를 'deleted'로 변경. 각 메서드에 적절한 에러 처리 및 로깅 추가.",
+            "status": "pending",
+            "testStrategy": "get_clusters 테스트: 전체 조회 및 서비스별 필터링 동작 확인. Everest 상태 동기화 테스트: DB 상태와 Everest 상태 불일치 시 업데이트 확인. get_cluster_status 테스트: 존재하지 않는 클러스터 조회 시 예외 발생 확인. delete_cluster 테스트: Everest 삭제 API 호출 및 deleted_at 업데이트 확인. 삭제된 클러스터 조회 테스트: get_clusters에서 삭제된 클러스터 제외 확인.",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 9,
+        "recommendedSubtasks": 8,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) ProvisioningService 클래스 설계 및 의존성 주입 구조, (2) 서비스명→namespace 매핑 및 클러스터 이름 생성 로직, (3) Everest 클러스터 스펙 구성 (프리셋 적용 포함), (4) 클러스터 생성 API 호출 및 cluster_request 레코드 저장, (5) 상태 polling 메커니즘 구현 (최대 5분, 10초 간격, 타임아웃 처리), (6) credentials 조회 및 cluster_info 레코드 저장, (7) 에러 처리 및 롤백 로직 (실패 시 Everest 클러스터 삭제), (8) get_clusters/get_cluster_status/delete_cluster 메서드 구현"
+      },
+      {
+        "id": "7",
+        "title": "클러스터 관리 REST API 엔드포인트 구현",
+        "description": "자연어 파싱, 클러스터 생성/조회/삭제 API 라우터 구현 및 헬스체크 엔드포인트 추가",
+        "details": "1. backend/routers/clusters.py에 API 라우터 구현:\n   - POST /api/v1/clusters/parse:\n     - 요청: {\"text\": str}\n     - 응답: {\"parsed_params\": ClusterCreateParams}\n     - 로직: llm_parser.parse_natural_language(text) 호출\n   - POST /api/v1/clusters:\n     - 요청: {\"params\": ClusterCreateParams, \"request_user\": str, \"raw_request\": Optional[str]}\n     - 응답: {\"cluster_name\", \"namespace\", \"credentials\"}\n     - 로직: provisioner.create_cluster(params, request_user, raw_request) 호출\n   - GET /api/v1/clusters:\n     - 쿼리 파라미터: service (선택)\n     - 응답: {\"clusters\": [...]}\n     - 로직: provisioner.get_clusters(service) 호출\n   - GET /api/v1/clusters/{name}:\n     - 응답: {\"cluster_name\", \"status\", \"credentials\", ...}\n     - 로직: provisioner.get_cluster_status(name) 호출\n   - DELETE /api/v1/clusters/{name}:\n     - 응답: {\"message\": \"Cluster deleted\"}\n     - 로직: provisioner.delete_cluster(name) 호출\n2. backend/routers/health.py에 헬스체크 라우터 구현:\n   - GET /api/v1/health:\n     - 응답: {\"status\": \"ok\", \"everest_connected\": bool, \"ollama_connected\": bool, \"meta_db_connected\": bool}\n     - 로직:\n       - Everest: everest_client._get_token() 호출 시도\n       - Ollama: ollama_client.chat(\"test\", model=\"llama3.1:8b\") 호출 시도 (타임아웃 5초)\n       - 메타 DB: db.execute(\"SELECT 1\") 호출 시도\n       - 각 서비스 연결 실패 시 False 반환, 로깅\n3. backend/main.py에 라우터 등록:\n   - app.include_router(clusters.router, prefix=\"/api/v1\")\n   - app.include_router(health.router, prefix=\"/api/v1\")\n4. Pydantic 모델 정의 (backend/models/cluster.py):\n   - ClusterCreateRequest, ClusterCreateResponse, ClusterListResponse, ClusterDetailResponse",
+        "testStrategy": "1. POST /api/v1/clusters/parse API 테스트:\n   - curl -X POST {BASE_URL}/api/v1/clusters/parse -d '{\"text\": \"고도몰용 MySQL 8.0 하나 만들어줘\"}'\n   - 파싱 결과 JSON 반환 확인\n2. POST /api/v1/clusters API 테스트:\n   - 클러스터 생성 요청 → 접속 정보 반환 확인\n3. GET /api/v1/clusters API 테스트:\n   - 전체 클러스터 목록 조회 확인\n   - service 필터 동작 확인\n4. GET /api/v1/clusters/{name} API 테스트:\n   - 특정 클러스터 상태 조회 확인\n5. DELETE /api/v1/clusters/{name} API 테스트:\n   - 클러스터 삭제 확인\n6. GET /api/v1/health API 테스트:\n   - 헬스체크 응답 확인, 각 서비스 연결 상태 true/false 확인\n7. Swagger 문서 확인: {BASE_URL}/docs",
+        "priority": "high",
+        "dependencies": [
+          "6"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Pydantic 요청/응답 모델 정의 (backend/models/cluster.py)",
+            "description": "클러스터 API에서 사용할 Pydantic 요청/응답 모델들을 정의합니다. ClusterCreateRequest, ClusterCreateResponse, ClusterListResponse, ClusterDetailResponse, ParseRequest, ParseResponse 모델을 구현합니다.",
+            "dependencies": [],
+            "details": "1. backend/models/cluster.py 파일 생성\n2. ParseRequest 모델 정의:\n   - text: str (자연어 입력)\n3. ParseResponse 모델 정의:\n   - parsed_params: ClusterCreateParams (파싱된 파라미터)\n4. ClusterCreateRequest 모델 정의:\n   - params: ClusterCreateParams\n   - request_user: str\n   - raw_request: Optional[str] = None\n5. ClusterCreateResponse 모델 정의:\n   - cluster_name: str\n   - namespace: str\n   - credentials: dict (host, port, username, password)\n6. ClusterListResponse 모델 정의:\n   - clusters: List[ClusterSummary] (name, status, service_type 등)\n7. ClusterDetailResponse 모델 정의:\n   - cluster_name: str\n   - status: str\n   - credentials: dict\n   - created_at: datetime\n   - service_type: str 등\n8. DeleteResponse 모델 정의:\n   - message: str\n9. 모든 모델에 적절한 Field 검증 및 예제 추가",
+            "status": "pending",
+            "testStrategy": "1. 각 모델의 인스턴스 생성 테스트\n2. 필수 필드 누락 시 ValidationError 발생 확인\n3. Optional 필드 기본값 동작 확인\n4. JSON 직렬화/역직렬화 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "클러스터 라우터 구현 (backend/routers/clusters.py)",
+            "description": "클러스터 관리를 위한 5개 REST API 엔드포인트를 FastAPI 라우터로 구현합니다. POST /parse, POST /clusters, GET /clusters, GET /clusters/{name}, DELETE /clusters/{name} 엔드포인트를 포함합니다.",
+            "dependencies": [
+              1
+            ],
+            "details": "1. backend/routers/clusters.py 파일 생성\n2. APIRouter 인스턴스 생성 (prefix='/clusters', tags=['clusters'])\n3. POST /parse 엔드포인트 구현:\n   - 요청: ParseRequest\n   - llm_parser.parse_natural_language(text) 호출\n   - 응답: ParseResponse\n4. POST / 엔드포인트 구현:\n   - 요청: ClusterCreateRequest\n   - provisioner.create_cluster() 호출\n   - 응답: ClusterCreateResponse\n5. GET / 엔드포인트 구현:\n   - 쿼리 파라미터: service: Optional[str] = None\n   - provisioner.get_clusters(service) 호출\n   - 응답: ClusterListResponse\n6. GET /{name} 엔드포인트 구현:\n   - Path 파라미터: name: str\n   - provisioner.get_cluster_status(name) 호출\n   - 응답: ClusterDetailResponse\n7. DELETE /{name} 엔드포인트 구현:\n   - provisioner.delete_cluster(name) 호출\n   - 응답: DeleteResponse\n8. 적절한 HTTP 상태 코드 반환 (201 생성, 404 미존재 등)\n9. 에러 핸들링 및 HTTPException 처리",
+            "status": "pending",
+            "testStrategy": "1. POST /parse 테스트: 자연어 입력 → 파싱 결과 반환 확인\n2. POST /clusters 테스트: 클러스터 생성 요청 → 201 응답 및 credentials 반환 확인\n3. GET /clusters 테스트: 전체 목록 조회 및 service 필터 동작 확인\n4. GET /clusters/{name} 테스트: 존재하는/존재하지 않는 클러스터 조회\n5. DELETE /clusters/{name} 테스트: 삭제 성공/실패 케이스",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "헬스체크 라우터 구현 (backend/routers/health.py)",
+            "description": "Everest API, Ollama LLM, 메타 DB 연결 상태를 확인하는 헬스체크 엔드포인트를 구현합니다. 각 서비스 연결 실패 시에도 전체 응답은 반환하되 해당 서비스만 False로 표시합니다.",
+            "dependencies": [],
+            "details": "1. backend/routers/health.py 파일 생성\n2. HealthResponse Pydantic 모델 정의:\n   - status: Literal['ok', 'degraded']\n   - everest_connected: bool\n   - ollama_connected: bool\n   - meta_db_connected: bool\n3. APIRouter 인스턴스 생성 (prefix='/health', tags=['health'])\n4. GET / 엔드포인트 구현:\n   - Everest 연결 확인: everest_client._get_token() 호출 시도 (try-except)\n   - Ollama 연결 확인: ollama_client.chat('test', model='llama3.1:8b') 호출 시도 (타임아웃 5초)\n   - 메타 DB 연결 확인: db.execute('SELECT 1') 호출 시도\n   - 각 서비스 연결 실패 시 False 반환 및 로깅\n   - 모든 서비스 정상 시 status='ok', 하나라도 실패 시 status='degraded'\n5. 비동기 호출 최적화 (asyncio.gather 활용)\n6. 타임아웃 설정으로 헬스체크가 너무 오래 걸리지 않도록 처리",
+            "status": "pending",
+            "testStrategy": "1. 모든 서비스 정상 시 status='ok' 및 모든 connected=True 확인\n2. Everest 연결 실패 mock 시 everest_connected=False 확인\n3. Ollama 타임아웃 mock 시 ollama_connected=False 확인\n4. DB 연결 실패 mock 시 meta_db_connected=False 확인\n5. 부분 실패 시 status='degraded' 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "FastAPI 의존성 주입 설정 및 라우터 등록",
+            "description": "ProvisioningService, DB Session, LLMParser, EverestClient 등의 의존성 주입을 설정하고 main.py에 라우터를 등록합니다.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "1. backend/dependencies.py 파일 생성 (또는 기존 파일에 추가)\n2. DB 세션 의존성 정의:\n   - def get_db() -> Generator[Session, None, None]: yield session\n3. ProvisioningService 의존성 정의:\n   - def get_provisioner(db: Session = Depends(get_db)) -> ProvisioningService\n4. LLMParser 의존성 정의:\n   - def get_llm_parser() -> LLMParser\n5. EverestClient 의존성 정의:\n   - def get_everest_client() -> EverestClient\n6. OllamaClient 의존성 정의:\n   - def get_ollama_client() -> OllamaClient\n7. backend/main.py 수정:\n   - from backend.routers import clusters, health\n   - app.include_router(clusters.router, prefix='/api/v1')\n   - app.include_router(health.router, prefix='/api/v1')\n8. 각 라우터 엔드포인트에서 Depends() 사용하여 의존성 주입\n9. 타입 힌트 추가로 IDE 지원 및 문서화 개선",
+            "status": "pending",
+            "testStrategy": "1. 의존성 주입이 올바르게 동작하는지 단위 테스트\n2. TestClient로 엔드포인트 호출 시 의존성이 주입되는지 확인\n3. 의존성 오버라이드를 사용한 mock 테스트\n4. app.dependency_overrides를 활용한 통합 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "API 통합 테스트 및 Swagger 문서 검증",
+            "description": "모든 클러스터 API와 헬스체크 API에 대한 통합 테스트를 작성하고, Swagger UI 문서가 올바르게 생성되는지 검증합니다.",
+            "dependencies": [
+              4
+            ],
+            "details": "1. tests/test_clusters_api.py 파일 생성\n2. pytest와 FastAPI TestClient를 사용한 통합 테스트 작성:\n   - test_parse_natural_language: POST /api/v1/clusters/parse 테스트\n   - test_create_cluster: POST /api/v1/clusters 테스트\n   - test_list_clusters: GET /api/v1/clusters 테스트\n   - test_list_clusters_with_filter: GET /api/v1/clusters?service=godomall 테스트\n   - test_get_cluster_status: GET /api/v1/clusters/{name} 테스트\n   - test_get_cluster_not_found: 존재하지 않는 클러스터 404 테스트\n   - test_delete_cluster: DELETE /api/v1/clusters/{name} 테스트\n3. tests/test_health_api.py 파일 생성:\n   - test_health_all_services_up: 모든 서비스 정상 시 테스트\n   - test_health_partial_failure: 일부 서비스 실패 시 테스트\n4. 의존성 mock을 위한 fixture 설정\n5. Swagger 문서 검증:\n   - GET /docs 접근 가능 확인\n   - GET /openapi.json 스키마 검증\n   - 모든 엔드포인트가 문서에 표시되는지 확인\n6. 응답 스키마가 Pydantic 모델과 일치하는지 검증",
+            "status": "pending",
+            "testStrategy": "1. pytest -v tests/test_clusters_api.py 실행하여 모든 테스트 통과 확인\n2. pytest -v tests/test_health_api.py 실행하여 헬스체크 테스트 통과 확인\n3. 서버 실행 후 http://localhost:8000/docs 접속하여 Swagger UI 확인\n4. 각 엔드포인트 Try it out 기능으로 실제 호출 테스트\n5. OpenAPI 스키마에 모든 모델이 정의되어 있는지 확인",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 5,
+        "recommendedSubtasks": 5,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) Pydantic 요청/응답 모델 정의 (ClusterCreateRequest, ClusterCreateResponse, ClusterListResponse, ClusterDetailResponse), (2) 클러스터 라우터 구현 (POST /parse, POST /clusters, GET /clusters, GET /clusters/{name}, DELETE /clusters/{name}), (3) 헬스체크 라우터 구현 (Everest/Ollama/DB 연결 상태 확인), (4) FastAPI 의존성 주입 설정 (ProvisioningService, DB Session), (5) API 통합 테스트 및 Swagger 문서 검증"
+      },
+      {
+        "id": "8",
+        "title": "Typer 기반 CLI 클라이언트 구현",
+        "description": "CLI API 클라이언트, DB 생성/관리/프리셋 명령어 구현 (everest create/list/status/delete/preset/config)",
+        "details": "1. cli/api_client.py에 API 클라이언트 구현:\n   - APIClient 클래스:\n     - __init__: 설정 파일에서 서버 URL 로드 (기본값: http://localhost:8000)\n     - httpx.Client 생성 (타임아웃 30초)\n     - async request(method, endpoint, **kwargs) 메서드\n     - 에러 핸들링: httpx.HTTPError 처리, 서버 미응답 시 명확한 메시지\n2. cli/output.py에 출력 포맷팅 유틸리티 구현:\n   - from rich.console import Console\n   - from rich.table import Table\n   - print_table(data, columns) 함수\n   - print_json(data) 함수\n3. cli/commands/create.py에 everest create 명령어 구현:\n   - @app.command()\n   - def create(text: Optional[str] = None, service: Optional[str] = None, engine: Optional[str] = None, version: Optional[str] = None):\n     - 자연어 모드: text가 제공되면 POST /api/v1/clusters/parse 호출 → 사용자 확인 → POST /api/v1/clusters\n     - 명시적 파라미터 모드: service, engine, version이 제공되면 직접 POST /api/v1/clusters\n     - 결과 출력: 접속 정보 테이블 (Rich)\n4. cli/commands/cluster.py에 everest list/status/delete 명령어 구현:\n   - @app.command()\n   - def list(service: Optional[str] = None):\n     - GET /api/v1/clusters 호출\n     - 테이블 형식 출력: 클러스터 이름, 서비스, 상태, 생성일\n   - def status(name: str):\n     - GET /api/v1/clusters/{name} 호출\n     - 상세 정보 출력: 접속 정보, 상태, 프리셋\n   - def delete(name: str, confirm: bool = typer.Option(False, \"--yes\", \"-y\")):\n     - 삭제 확인 프롬프트 (confirm=False 시)\n     - DELETE /api/v1/clusters/{name} 호출\n     - 삭제 확인 메시지\n5. cli/commands/preset.py에 everest preset 명령어 구현:\n   - def list():\n     - GET /api/v1/presets 호출\n     - 프리셋 목록 출력\n   - def show(service: str):\n     - GET /api/v1/presets/{service} 호출\n     - 프리셋 상세 설정 출력\n6. cli/commands/config.py에 everest config 명령어 구현:\n   - def set(key: str, value: str):\n     - 로컬 설정 파일 (TOML/JSON) 쓰기\n   - def get(key: str):\n     - 로컬 설정 파일 읽기\n7. cli/main.py에 Typer 앱 엔트리포인트:\n   - app = typer.Typer()\n   - app.add_typer(create.app, name=\"create\")\n   - app.add_typer(cluster.app, name=\"cluster\")\n   - app.add_typer(preset.app, name=\"preset\")\n   - app.add_typer(config.app, name=\"config\")\n   - if __name__ == \"__main__\": app()\n8. pyproject.toml에 CLI 진입점 추가:\n   [project.scripts]\n   everest = \"cli.main:app\"",
+        "testStrategy": "1. CLI API 클라이언트 단위 테스트:\n   - httpx 호출 mock, 응답 파싱 확인\n2. CLI 명령어 테스트:\n   - everest create \"고도몰용 MySQL 8.0 하나 만들어줘\" → 접속 정보 출력 확인\n   - everest create --service godomall --engine pxc --version 8.0 → 클러스터 생성 확인\n   - everest list → 테이블 출력 확인\n   - everest status <name> → 상세 정보 출력 확인\n   - everest delete <name> → 삭제 확인 프롬프트 및 삭제 확인\n   - everest preset list → 프리셋 목록 출력 확인\n   - everest preset show godomall → 프리셋 상세 출력 확인\n   - everest config set server-url http://localhost:8000 → 설정 저장 확인\n3. --help 출력 확인: everest --help, everest create --help 등",
+        "priority": "medium",
+        "dependencies": [
+          "7"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "CLI API 클라이언트 구현 (httpx 기반, 에러 핸들링)",
+            "description": "cli/api_client.py에 백엔드 서버와 통신하는 APIClient 클래스를 구현합니다. httpx 기반 HTTP 클라이언트로 설정 파일에서 서버 URL을 로드하고, 타임아웃 및 에러 핸들링을 포함합니다.",
+            "dependencies": [],
+            "details": "1. cli/api_client.py 파일 생성\n2. APIClient 클래스 구현:\n   - __init__: 설정 파일(~/.everest/config.toml 또는 환경변수)에서 서버 URL 로드 (기본값: http://localhost:8000)\n   - httpx.Client 인스턴스 생성 (타임아웃 30초 설정)\n   - request(method: str, endpoint: str, **kwargs) 메서드: HTTP 요청 실행 및 JSON 응답 반환\n3. 에러 핸들링 구현:\n   - httpx.HTTPError 예외 처리\n   - 서버 미응답 시 사용자 친화적 메시지 출력\n   - HTTP 상태 코드별 적절한 에러 메시지 (401: 인증 실패, 404: 리소스 없음, 500: 서버 오류)\n4. 컨텍스트 매니저 지원 (__enter__, __exit__)",
+            "status": "pending",
+            "testStrategy": "1. httpx.Client를 mock하여 request 메서드 호출 확인\n2. 정상 응답 시 JSON 파싱 테스트\n3. httpx.ConnectError 발생 시 적절한 에러 메시지 출력 확인\n4. 타임아웃 발생 시 에러 핸들링 테스트\n5. 다양한 HTTP 상태 코드(401, 404, 500)에 대한 에러 메시지 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Rich 출력 유틸리티 구현 (테이블, JSON 포맷팅)",
+            "description": "cli/output.py에 Rich 라이브러리를 활용한 CLI 출력 포맷팅 유틸리티를 구현합니다. 테이블 형식 출력과 JSON 포맷팅 기능을 제공합니다.",
+            "dependencies": [],
+            "details": "1. cli/output.py 파일 생성\n2. Rich 임포트:\n   - from rich.console import Console\n   - from rich.table import Table\n   - from rich.json import JSON\n   - from rich.panel import Panel\n3. 전역 Console 인스턴스 생성\n4. print_table(data: list[dict], columns: list[str], title: str = None) 함수:\n   - Rich Table 객체 생성\n   - 컬럼 헤더 추가\n   - 데이터 행 추가\n   - console.print()로 출력\n5. print_json(data: dict | list) 함수:\n   - JSON 포맷팅 및 출력\n6. print_success(message: str), print_error(message: str), print_warning(message: str) 헬퍼 함수\n7. print_connection_info(cluster_info: dict) 함수: 클러스터 접속 정보 패널 출력",
+            "status": "pending",
+            "testStrategy": "1. print_table 호출 시 Rich Table 객체 생성 확인 (console mock)\n2. 다양한 데이터 형식(빈 리스트, 단일 항목, 다중 항목)에 대한 테이블 출력 테스트\n3. print_json 호출 시 JSON 포맷팅 확인\n4. print_success, print_error, print_warning 스타일 적용 확인\n5. print_connection_info 패널 레이아웃 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "everest create 명령어 구현 (자연어 모드 + 명시적 파라미터 모드)",
+            "description": "cli/commands/create.py에 everest create 명령어를 구현합니다. 자연어 입력 또는 명시적 파라미터를 통해 DB 클러스터를 생성하는 두 가지 모드를 지원합니다.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "1. cli/commands/create.py 파일 생성\n2. Typer 앱 생성: app = typer.Typer()\n3. @app.command() 데코레이터로 create 함수 정의:\n   - 파라미터:\n     - text: Optional[str] = typer.Argument(None, help=\"자연어로 DB 생성 요청\")\n     - service: Optional[str] = typer.Option(None, help=\"서비스 유형 (godomall, shopby)\")\n     - engine: Optional[str] = typer.Option(None, help=\"DB 엔진 (pxc, postgresql)\")\n     - version: Optional[str] = typer.Option(None, help=\"엔진 버전\")\n     - replicas: int = typer.Option(1, help=\"복제본 수\")\n4. 자연어 모드 (text가 제공된 경우):\n   - POST /api/v1/clusters/parse 호출하여 파싱 결과 받기\n   - 파싱 결과 테이블로 표시하고 사용자 확인 (typer.confirm)\n   - 확인 시 POST /api/v1/clusters 호출\n5. 명시적 파라미터 모드 (service, engine, version 제공 시):\n   - 직접 POST /api/v1/clusters 호출\n6. 결과 출력: print_connection_info()로 접속 정보 표시",
+            "status": "pending",
+            "testStrategy": "1. 자연어 모드 테스트: text 입력 시 /parse API 호출 확인 (mock)\n2. 파싱 결과 확인 프롬프트 표시 테스트 (typer.confirm mock)\n3. 확인 시 클러스터 생성 API 호출 확인\n4. 명시적 파라미터 모드 테스트: --service, --engine, --version 옵션 처리 확인\n5. 접속 정보 출력 형식 확인\n6. 필수 파라미터 누락 시 에러 메시지 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "everest list/status/delete 명령어 구현",
+            "description": "cli/commands/cluster.py에 클러스터 조회(list), 상태 확인(status), 삭제(delete) 명령어를 구현합니다. 삭제 시 확인 프롬프트를 포함합니다.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "1. cli/commands/cluster.py 파일 생성\n2. Typer 앱 생성: app = typer.Typer()\n3. @app.command() list 함수:\n   - 파라미터: service: Optional[str] = typer.Option(None, help=\"서비스별 필터링\")\n   - GET /api/v1/clusters 호출 (service 파라미터 전달)\n   - print_table()로 테이블 출력: 클러스터 이름, 서비스, 상태, 생성일\n4. @app.command() status 함수:\n   - 파라미터: name: str = typer.Argument(..., help=\"클러스터 이름\")\n   - GET /api/v1/clusters/{name} 호출\n   - 상세 정보 출력: 접속 정보, 상태, 프리셋, 생성일, 업데이트일\n5. @app.command() delete 함수:\n   - 파라미터:\n     - name: str = typer.Argument(...)\n     - confirm: bool = typer.Option(False, \"--yes\", \"-y\", help=\"확인 없이 삭제\")\n   - confirm=False 시 typer.confirm()으로 삭제 확인\n   - DELETE /api/v1/clusters/{name} 호출\n   - 삭제 완료 메시지 출력",
+            "status": "pending",
+            "testStrategy": "1. list 명령어 테스트: GET /clusters API 호출 및 테이블 출력 확인\n2. service 필터 옵션 적용 테스트\n3. status 명령어 테스트: 클러스터 상세 정보 출력 확인\n4. 존재하지 않는 클러스터 조회 시 에러 메시지 테스트\n5. delete 명령어 확인 프롬프트 테스트 (typer.confirm mock)\n6. --yes 옵션 사용 시 확인 없이 삭제 테스트\n7. 삭제 성공/실패 메시지 출력 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "everest preset list/show 및 config set/get 명령어 구현",
+            "description": "cli/commands/preset.py에 프리셋 조회 명령어, cli/commands/config.py에 로컬 설정 관리 명령어를 구현합니다.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "1. cli/commands/preset.py 파일 생성:\n   - app = typer.Typer()\n   - @app.command() list 함수:\n     - GET /api/v1/presets 호출\n     - 프리셋 목록 테이블 출력 (서비스명, 설명)\n   - @app.command() show 함수:\n     - 파라미터: service: str = typer.Argument(...)\n     - GET /api/v1/presets/{service} 호출\n     - 프리셋 상세 설정 출력 (mysql_config 포함)\n2. cli/commands/config.py 파일 생성:\n   - app = typer.Typer()\n   - 설정 파일 경로: ~/.everest/config.toml (또는 ~/.everest/config.json)\n   - @app.command() set 함수:\n     - 파라미터: key: str, value: str\n     - 설정 파일 로드 → 키-값 업데이트 → 저장\n   - @app.command() get 함수:\n     - 파라미터: key: str\n     - 설정 파일에서 값 읽어 출력\n   - @app.command() list 함수: 전체 설정 출력\n3. 설정 가능 키: server_url, timeout, default_service 등",
+            "status": "pending",
+            "testStrategy": "1. preset list 명령어 테스트: GET /presets API 호출 및 목록 출력 확인\n2. preset show 명령어 테스트: 서비스별 프리셋 상세 정보 출력 확인\n3. 존재하지 않는 프리셋 조회 시 404 에러 처리 테스트\n4. config set 명령어 테스트: 설정 파일 쓰기 확인\n5. config get 명령어 테스트: 설정 값 읽기 확인\n6. config list 명령어 테스트: 전체 설정 출력 확인\n7. 설정 파일 미존재 시 자동 생성 테스트",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "pyproject.toml 진입점 설정 및 CLI 통합 테스트",
+            "description": "cli/main.py에 Typer 앱 엔트리포인트를 구성하고, pyproject.toml에 CLI 진입점을 설정합니다. 전체 CLI 명령어 통합 테스트를 수행합니다.",
+            "dependencies": [
+              3,
+              4,
+              5
+            ],
+            "details": "1. cli/main.py 파일 생성:\n   - import typer\n   - from cli.commands import create, cluster, preset, config\n   - app = typer.Typer(name=\"everest\", help=\"Percona Everest CLI 클라이언트\")\n   - app.add_typer(create.app, name=\"create\", help=\"DB 클러스터 생성\")\n   - app.add_typer(cluster.app, name=\"cluster\", help=\"클러스터 관리\")\n   - app.add_typer(preset.app, name=\"preset\", help=\"프리셋 조회\")\n   - app.add_typer(config.app, name=\"config\", help=\"CLI 설정 관리\")\n   - if __name__ == \"__main__\": app()\n2. pyproject.toml에 CLI 진입점 추가:\n   [project.scripts]\n   everest = \"cli.main:app\"\n3. cli/__init__.py 파일 생성\n4. cli/commands/__init__.py 파일 생성\n5. 전체 CLI 통합 테스트 수행:\n   - everest --help 출력 확인\n   - 각 서브커맨드 --help 확인\n   - typer.testing.CliRunner를 사용한 E2E 테스트",
+            "status": "pending",
+            "testStrategy": "1. everest --help 명령어 출력 확인: 모든 서브커맨드 표시\n2. everest create --help, everest cluster --help 등 서브커맨드 도움말 확인\n3. CliRunner를 사용한 통합 테스트:\n   - everest create \"고도몰용 MySQL 8.0\" → 파싱 결과 출력 확인\n   - everest cluster list → 테이블 출력 확인\n   - everest preset list → 프리셋 목록 확인\n   - everest config set server_url http://localhost:8000 → 설정 저장 확인\n4. pyproject.toml 진입점 설치 테스트: uv pip install -e . 후 everest 명령어 실행 확인",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 6,
+        "recommendedSubtasks": 6,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) CLI API 클라이언트 구현 (httpx 기반, 에러 핸들링), (2) Rich 출력 유틸리티 구현 (테이블, JSON 포맷팅), (3) everest create 명령어 구현 (자연어 모드 + 명시적 파라미터 모드), (4) everest list/status/delete 명령어 구현, (5) everest preset list/show 및 config set/get 명령어 구현, (6) pyproject.toml 진입점 설정 및 CLI 통합 테스트"
+      },
+      {
+        "id": "9",
+        "title": "Docker 컨테이너화 및 배포 설정",
+        "description": "Dockerfile 및 Docker Compose 구성으로 FastAPI 서버 컨테이너화",
+        "details": "1. Dockerfile 작성:\n   - FROM python:3.11-slim\n   - WORKDIR /app\n   - RUN pip install uv\n   - COPY pyproject.toml uv.lock ./\n   - RUN uv sync --frozen\n   - COPY backend/ ./backend/\n   - EXPOSE 8000\n   - CMD [\"uv\", \"run\", \"uvicorn\", \"backend.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n2. docker-compose.yml 작성:\n   ```yaml\n   version: '3.8'\n   services:\n     backend:\n       build: .\n       ports:\n         - \"8000:8000\"\n       environment:\n         - EVEREST_URL=${EVEREST_URL}\n         - EVEREST_USERNAME=${EVEREST_USERNAME}\n         - EVEREST_PASSWORD=${EVEREST_PASSWORD}\n         - OLLAMA_URL=${OLLAMA_URL}\n         - META_DB_HOST=${META_DB_HOST}\n         - META_DB_PORT=${META_DB_PORT}\n         - META_DB_USER=${META_DB_USER}\n         - META_DB_PASSWORD=${META_DB_PASSWORD}\n         - META_DB_NAME=${META_DB_NAME}\n       volumes:\n         - ./backend:/app/backend\n       depends_on:\n         - db (선택적, 로컬 MySQL 컨테이너)\n     db: (선택적)\n       image: mysql:8.0\n       environment:\n         - MYSQL_ROOT_PASSWORD=root\n         - MYSQL_DATABASE=everest_meta\n       ports:\n         - \"3306:3306\"\n   ```\n3. .dockerignore 작성:\n   - .git\n   - .venv\n   - __pycache__\n   - *.pyc\n   - .env\n   - tests/\n4. README.md에 Docker 사용법 추가:\n   - docker compose up --build\n   - 환경변수 설정 안내",
+        "testStrategy": "1. Docker 이미지 빌드 테스트:\n   - docker build -t percona_everest .\n   - 빌드 성공 확인\n2. Docker Compose 실행 테스트:\n   - docker compose up -d\n   - 컨테이너 실행 확인: docker ps\n3. 헬스체크 테스트:\n   - curl http://localhost:8000/api/v1/health\n   - 헬스체크 응답 확인\n4. API 호출 테스트:\n   - curl http://localhost:8000/api/v1/presets\n   - 프리셋 목록 반환 확인\n5. 로그 확인:\n   - docker compose logs backend\n   - 서버 시작 로그 확인",
+        "priority": "medium",
+        "dependencies": [
+          "7"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Dockerfile 작성 (python:3.11-slim 기반, uv 의존성 관리)",
+            "description": "python:3.11-slim 기반 이미지로 uv 패키지 매니저를 사용한 FastAPI 애플리케이션 Dockerfile 작성",
+            "dependencies": [],
+            "details": "1. python:3.11-slim 베이스 이미지 사용\n2. WORKDIR /app 설정\n3. pip를 통한 uv 설치: RUN pip install uv\n4. pyproject.toml과 uv.lock 먼저 복사하여 레이어 캐싱 최적화\n5. RUN uv sync --frozen으로 의존성 설치\n6. backend/ 디렉토리 복사\n7. EXPOSE 8000 포트 노출\n8. CMD로 uvicorn 서버 실행 명령 설정\n9. 멀티스테이지 빌드 검토하여 이미지 크기 최소화",
+            "status": "pending",
+            "testStrategy": "1. docker build -t percona_everest . 명령으로 이미지 빌드 성공 확인\n2. docker run --rm percona_everest python -c 'import fastapi' 로 의존성 설치 확인\n3. 이미지 크기 확인: docker images percona_everest",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "docker-compose.yml 작성 (서비스 정의, 환경변수, 볼륨 설정)",
+            "description": "backend 서비스와 선택적 MySQL 컨테이너를 포함한 Docker Compose 구성 파일 작성",
+            "dependencies": [
+              1
+            ],
+            "details": "1. docker-compose.yml version 3.8 작성\n2. backend 서비스 정의:\n   - build: . (Dockerfile 경로)\n   - ports: 8000:8000 매핑\n   - environment: 모든 필수 환경변수 (EVEREST_URL, EVEREST_USERNAME, EVEREST_PASSWORD, OLLAMA_URL, META_DB_HOST, META_DB_PORT, META_DB_USER, META_DB_PASSWORD, META_DB_NAME)\n   - volumes: ./backend:/app/backend (개발 시 핫 리로드)\n3. 선택적 db 서비스 (MySQL 8.0):\n   - image: mysql:8.0\n   - MYSQL_ROOT_PASSWORD, MYSQL_DATABASE 환경변수\n   - ports: 3306:3306\n4. depends_on으로 서비스 의존성 설정\n5. healthcheck 설정 추가",
+            "status": "pending",
+            "testStrategy": "1. docker compose config로 YAML 문법 검증\n2. docker compose up -d로 모든 서비스 시작 확인\n3. docker compose ps로 컨테이너 상태 확인\n4. 환경변수 전달 확인: docker compose exec backend env | grep EVEREST",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": ".dockerignore 작성 및 빌드 최적화",
+            "description": "불필요한 파일 제외를 위한 .dockerignore 작성 및 Docker 빌드 최적화 설정",
+            "dependencies": [],
+            "details": "1. .dockerignore 파일 생성 및 제외 항목 추가:\n   - .git, .gitignore\n   - .venv, venv, __pycache__, *.pyc, *.pyo\n   - .env, .env.* (환경변수 파일)\n   - tests/, *.test.py (테스트 파일)\n   - *.md (문서 파일)\n   - .pytest_cache, .coverage\n   - .mypy_cache, .ruff_cache\n   - node_modules (있을 경우)\n   - Dockerfile, docker-compose*.yml\n   - .taskmaster/, .claude/\n2. 빌드 컨텍스트 크기 확인\n3. 레이어 캐싱 최적화 검토",
+            "status": "pending",
+            "testStrategy": "1. docker build 시 전송되는 컨텍스트 크기 확인 (Sending build context)\n2. .env 파일이 이미지에 포함되지 않았는지 확인\n3. 빌드 시간 측정 및 캐시 히트율 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "컨테이너 빌드/실행 테스트 및 README 문서화",
+            "description": "Docker 환경에서 전체 애플리케이션 테스트 및 사용법 문서화",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "1. 전체 빌드 및 실행 테스트:\n   - docker compose build --no-cache\n   - docker compose up -d\n   - 컨테이너 로그 확인: docker compose logs -f backend\n2. 헬스체크 및 API 테스트:\n   - curl http://localhost:8000/api/v1/health\n   - curl http://localhost:8000/api/v1/presets\n3. README.md에 Docker 사용법 섹션 추가:\n   - 사전 요구사항 (Docker, Docker Compose 버전)\n   - 환경변수 설정 방법 (.env.example 참조)\n   - docker compose up --build 명령어\n   - 개발 모드 vs 프로덕션 모드\n   - 컨테이너 중지/삭제 방법\n   - 로그 확인 방법\n   - 트러블슈팅 가이드",
+            "status": "pending",
+            "testStrategy": "1. 새로운 환경에서 README 지침만으로 컨테이너 실행 가능한지 검증\n2. docker compose down && docker compose up --build 후 정상 동작 확인\n3. API 엔드포인트 호출 테스트\n4. 환경변수 누락 시 적절한 에러 메시지 출력 확인",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 4,
+        "recommendedSubtasks": 4,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) Dockerfile 작성 (python:3.11-slim 기반, uv 설치, 의존성 설치), (2) docker-compose.yml 작성 (backend 서비스, 환경변수 설정, 볼륨 마운트), (3) .dockerignore 작성 및 빌드 최적화, (4) 컨테이너 빌드/실행 테스트 및 README 문서화"
+      },
+      {
+        "id": "10",
+        "title": "AI SQL/DDL 검수 기능 구현 (Phase 2)",
+        "description": "Ollama LLM 기반 SQL/DDL 자동 검수 엔진, API 엔드포인트, CLI 명령어 구현",
+        "details": "1. .taskmaster/docs/sql-review-rules.md 참조하여 검수 규칙 확인\n2. backend/prompts/sql_review.py에 검수 프롬프트 템플릿 정의:\n   - SQL_REVIEW_PROMPT: str 변수\n   - 내용:\n     - 프로젝트별 네이밍 규칙 (godomall: tb_, ix_ / shopby: ET_ / common: snake_case)\n     - 공통 코딩 컨벤션: FK 제약조건 금지(인덱스만), COMMENT 필수, PK=테이블명_no, 인덱스명=ix_테이블명_일련번호\n     - DDL 변경 주의사항: ALTER TABLE 시 기존 데이터 영향 검토, DROP COLUMN 금지, 컬럼 추가 시 DEFAULT 필수\n     - 안티 패턴: SELECT *, N+1 쿼리, 비효율적 JOIN, 인덱스 미사용\n     - 성능 이슈: 풀스캔, 서브쿼리 과다, LIKE '%xxx'\n     - 보안 문제: SQL 인젝션 위험, 비밀번호 평문 저장\n     - 응답 형식: JSON {\"result\": \"pass/warning/error\", \"severity\": \"low/medium/high\", \"issues\": [{\"type\", \"message\", \"suggestion\"}]}\n3. backend/models/review.py에 Pydantic 모델 정의:\n   - SQLReviewRequest: sql_text, project_type (godomall/shopby/common)\n   - SQLReviewResponse: result, severity, issues\n   - SQLReviewIssue: type, message, suggestion\n4. backend/services/sql_reviewer.py에 검수 엔진 구현:\n   - async review_sql(sql_text: str, project_type: str) 함수:\n     - 프로젝트별 네이밍 규칙 로드\n     - 프롬프트 템플릿에 SQL + 규칙 삽입\n     - LLM 호출: ollama_client.chat(prompt, model=\"llama3.1:8b\")\n     - 응답 JSON 파싱\n     - 파싱 실패 시 기본 응답: {\"result\": \"error\", \"severity\": \"high\", \"issues\": [{\"type\": \"parsing_error\", \"message\": \"LLM 응답 파싱 실패\"}]}\n     - 메타 DB에 검수 이력 저장 (선택적): review_history 테이블\n5. backend/routers/review.py에 API 라우터 구현:\n   - POST /api/v1/review:\n     - 요청: {\"sql_text\": str, \"project_type\": str}\n     - 응답: {\"result\", \"severity\", \"issues\"}\n     - 로직: sql_reviewer.review_sql(sql_text, project_type) 호출\n6. backend/main.py에 라우터 등록\n7. cli/commands/review.py에 everest review 명령어 구현:\n   - @app.command()\n   - def review(file: Optional[str] = None, project: str = typer.Option(\"common\", \"--project\", \"-p\")):\n     - 파일 모드: SQL 파일 읽기\n     - stdin 모드: sys.stdin 읽기 (file=None 시)\n     - POST /api/v1/review 호출\n     - 결과 테이블 출력: result, severity, issues (Rich 테이블)\n8. cli/main.py에 review 명령어 추가",
+        "testStrategy": "1. SQL 검수 단위 테스트 (mock LLM):\n   - 유효한 SQL → \"pass\" 응답 확인\n   - FK 제약조건 포함 SQL → \"warning\" 응답 확인\n   - COMMENT 누락 SQL → \"error\" 응답 확인\n2. POST /api/v1/review API 테스트:\n   - curl -X POST {BASE_URL}/api/v1/review -d '{\"sql_text\": \"CREATE TABLE test...\", \"project_type\": \"godomall\"}'\n   - 검수 결과 JSON 반환 확인\n3. CLI 명령어 테스트:\n   - everest review test.sql --project godomall\n   - 검수 결과 테이블 출력 확인\n   - cat test.sql | everest review --project shopby\n   - stdin 입력 모드 동작 확인\n4. 다양한 SQL 패턴 검수 테스트:\n   - DDL (CREATE TABLE, ALTER TABLE)\n   - DML (INSERT, UPDATE, DELETE)\n   - DQL (SELECT)\n5. 프로젝트별 네이밍 규칙 검증 테스트",
+        "priority": "low",
+        "dependencies": [
+          "5",
+          "7"
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "SQL 검수 규칙 문서 분석 및 프롬프트 템플릿 설계",
+            "description": ".taskmaster/docs/sql-review-rules.md 문서를 분석하고 프로젝트별 네이밍 규칙, 코딩 컨벤션, 안티 패턴, 보안 문제 등을 포함한 SQL_REVIEW_PROMPT 템플릿을 backend/prompts/sql_review.py에 구현",
+            "dependencies": [],
+            "details": "1. sql-review-rules.md 문서 분석하여 검수 규칙 체계 파악\n2. backend/prompts/sql_review.py 파일 생성\n3. SQL_REVIEW_PROMPT 문자열 변수 정의:\n   - 프로젝트별 네이밍 규칙 섹션: godomall(tb_, ix_), shopby(ET_), common(snake_case)\n   - 공통 코딩 컨벤션: FK 제약조건 금지, COMMENT 필수, PK=테이블명_no, 인덱스명=ix_테이블명_일련번호\n   - DDL 변경 주의사항: ALTER TABLE 영향 검토, DROP COLUMN 금지, DEFAULT 필수\n   - 안티 패턴: SELECT *, N+1 쿼리, 비효율적 JOIN, 인덱스 미사용\n   - 성능 이슈: 풀스캔, 서브쿼리 과다, LIKE '%xxx'\n   - 보안 문제: SQL 인젝션, 비밀번호 평문\n4. JSON 응답 형식 명시: {\"result\": \"pass/warning/error\", \"severity\": \"low/medium/high\", \"issues\": [{\"type\", \"message\", \"suggestion\"}]}",
+            "status": "pending",
+            "testStrategy": "1. 프롬프트 템플릿 문자열이 올바르게 정의되었는지 확인\n2. 모든 프로젝트 타입(godomall/shopby/common) 규칙이 포함되었는지 검증\n3. JSON 응답 형식 스키마가 명확히 정의되었는지 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "SQL 검수용 Pydantic 모델 정의",
+            "description": "backend/models/review.py에 SQLReviewRequest, SQLReviewResponse, SQLReviewIssue Pydantic 모델을 정의하여 요청/응답 데이터 구조 표준화",
+            "dependencies": [
+              1
+            ],
+            "details": "1. backend/models/review.py 파일 생성\n2. SQLReviewIssue 모델 정의:\n   - type: str (이슈 유형: naming, convention, anti_pattern, performance, security 등)\n   - message: str (이슈 설명)\n   - suggestion: str (개선 제안)\n3. SQLReviewRequest 모델 정의:\n   - sql_text: str (검수할 SQL 문)\n   - project_type: Literal[\"godomall\", \"shopby\", \"common\"] (프로젝트 타입)\n4. SQLReviewResponse 모델 정의:\n   - result: Literal[\"pass\", \"warning\", \"error\"] (검수 결과)\n   - severity: Literal[\"low\", \"medium\", \"high\"] (심각도)\n   - issues: List[SQLReviewIssue] (발견된 이슈 목록)\n5. 모델 검증 로직 추가: project_type 유효성 검사",
+            "status": "pending",
+            "testStrategy": "1. 유효한 데이터로 모델 인스턴스 생성 테스트\n2. 잘못된 project_type 입력 시 ValidationError 발생 확인\n3. issues 리스트 직렬화/역직렬화 테스트\n4. JSON 스키마 출력 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "SQL 검수 엔진 서비스 구현",
+            "description": "backend/services/sql_reviewer.py에 Ollama LLM을 활용한 SQL 검수 엔진 구현 (프롬프트 조합, LLM 호출, 응답 파싱, 에러 핸들링)",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "1. backend/services/sql_reviewer.py 파일 생성\n2. SQLReviewer 클래스 또는 async review_sql 함수 구현:\n   - 파라미터: sql_text: str, project_type: str\n   - 프로젝트별 네이밍 규칙 딕셔너리 정의\n   - SQL_REVIEW_PROMPT 템플릿에 SQL 텍스트와 프로젝트 규칙 삽입\n3. OllamaClient 연동:\n   - ollama_client.chat(prompt, model=\"llama3.1:8b\") 호출\n   - 타임아웃 처리 (60초)\n4. JSON 응답 파싱:\n   - 정규식 또는 json.loads로 응답에서 JSON 추출\n   - 파싱 실패 시 기본 에러 응답 반환: {\"result\": \"error\", \"severity\": \"high\", \"issues\": [{\"type\": \"parsing_error\", \"message\": \"LLM 응답 파싱 실패\"}]}\n5. SQLReviewResponse 모델로 변환하여 반환\n6. 선택적: 검수 이력 메타 DB 저장 로직 (review_history 테이블)",
+            "status": "pending",
+            "testStrategy": "1. Mock LLM으로 유효한 SQL 검수 테스트 → \"pass\" 응답 확인\n2. FK 제약조건 포함 SQL → \"warning\" 응답 확인\n3. COMMENT 누락 SQL → \"error\" 응답 확인\n4. LLM 응답 파싱 실패 시 기본 에러 응답 반환 확인\n5. 타임아웃 처리 테스트: 60초 초과 시 예외 발생 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "SQL 검수 API 라우터 구현",
+            "description": "backend/routers/review.py에 POST /api/v1/review 엔드포인트 구현 및 backend/main.py에 라우터 등록",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "1. backend/routers/review.py 파일 생성\n2. APIRouter 인스턴스 생성 (prefix=\"/api/v1\", tags=[\"review\"])\n3. POST /review 엔드포인트 구현:\n   - 요청 본문: SQLReviewRequest 모델\n   - 응답: SQLReviewResponse 모델\n   - 로직: sql_reviewer.review_sql(request.sql_text, request.project_type) 호출\n   - HTTP 예외 처리: 500 에러 시 적절한 에러 메시지 반환\n4. backend/main.py에 라우터 등록:\n   - from backend.routers import review\n   - app.include_router(review.router)\n5. OpenAPI 문서 자동 생성 확인 (/docs)",
+            "status": "pending",
+            "testStrategy": "1. POST /api/v1/review API 통합 테스트:\n   - curl -X POST {BASE_URL}/api/v1/review -d '{\"sql_text\": \"CREATE TABLE test...\", \"project_type\": \"godomall\"}'\n2. 검수 결과 JSON 반환 확인\n3. 잘못된 project_type 입력 시 422 에러 확인\n4. 빈 sql_text 입력 시 검증 에러 확인\n5. OpenAPI 스키마에 엔드포인트 정상 노출 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "CLI review 명령어 구현",
+            "description": "cli/commands/review.py에 everest review 명령어 구현 (파일 입력 모드 + stdin 모드 지원, Rich 테이블 출력)",
+            "dependencies": [
+              4
+            ],
+            "details": "1. cli/commands/review.py 파일 생성\n2. @app.command() 데코레이터로 review 명령어 정의:\n   - 파라미터: file: Optional[str] = None (SQL 파일 경로)\n   - 옵션: --project, -p: str = \"common\" (프로젝트 타입)\n3. SQL 입력 처리:\n   - file이 지정된 경우: 파일에서 SQL 텍스트 읽기\n   - file이 None인 경우: sys.stdin에서 SQL 텍스트 읽기 (파이프 입력 지원)\n4. API 호출:\n   - httpx로 POST /api/v1/review 호출\n   - 요청 본문: {\"sql_text\": sql_text, \"project_type\": project}\n5. 결과 출력:\n   - Rich Table로 result, severity, issues 출력\n   - issues는 각 항목별로 type, message, suggestion 표시\n6. cli/main.py에 review 명령어 등록",
+            "status": "pending",
+            "testStrategy": "1. 파일 입력 모드 테스트: everest review --file test.sql --project godomall\n2. stdin 입력 모드 테스트: echo \"SELECT * FROM users\" | everest review\n3. Rich 테이블 출력 형식 확인\n4. 잘못된 파일 경로 입력 시 에러 메시지 확인\n5. API 연결 실패 시 적절한 에러 메시지 출력 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "다양한 SQL 패턴 테스트 케이스 작성",
+            "description": "DDL(CREATE/ALTER/DROP), DML(INSERT/UPDATE/DELETE), DQL(SELECT) 다양한 SQL 패턴에 대한 검수 테스트 케이스 작성",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "1. tests/test_sql_reviewer.py 파일 생성 또는 확장\n2. DDL 테스트 케이스:\n   - CREATE TABLE 정상 케이스 (COMMENT, PK 규칙 준수)\n   - CREATE TABLE 에러 케이스 (FK 제약조건 포함, COMMENT 누락)\n   - ALTER TABLE 케이스 (DROP COLUMN 금지, DEFAULT 없는 컬럼 추가)\n   - CREATE INDEX 케이스 (ix_테이블명_일련번호 규칙)\n3. DML 테스트 케이스:\n   - INSERT 문 정상/비정상 케이스\n   - UPDATE 문 WHERE 절 누락 경고\n   - DELETE 문 WHERE 절 누락 경고\n4. DQL 테스트 케이스:\n   - SELECT * 안티 패턴 감지\n   - N+1 쿼리 패턴 감지\n   - 비효율적 JOIN 감지\n   - LIKE '%xxx' 패턴 감지\n5. 보안 테스트:\n   - SQL 인젝션 취약 패턴 감지\n6. pytest parametrize로 테스트 케이스 구조화",
+            "status": "pending",
+            "testStrategy": "1. pytest tests/test_sql_reviewer.py 실행하여 모든 테스트 통과 확인\n2. Mock LLM 응답으로 각 SQL 패턴별 예상 결과 검증\n3. 테스트 커버리지 80% 이상 달성 확인\n4. 엣지 케이스 (빈 SQL, 매우 긴 SQL, 복합 쿼리) 처리 확인",
+            "parentId": "undefined"
+          },
+          {
+            "id": 7,
+            "title": "프로젝트별 규칙 검증 테스트",
+            "description": "godomall, shopby, common 각 프로젝트 타입별 네이밍 규칙 및 코딩 컨벤션 검증 테스트 작성",
+            "dependencies": [
+              3,
+              4,
+              6
+            ],
+            "details": "1. tests/test_project_rules.py 파일 생성\n2. godomall 프로젝트 규칙 테스트:\n   - 테이블명 tb_ 접두사 검증 (tb_users → pass, users → warning)\n   - 인덱스명 ix_ 접두사 검증 (ix_tb_users_01 → pass)\n   - 네임스페이스 godomall 확인\n3. shopby 프로젝트 규칙 테스트:\n   - 테이블명 ET_ 접두사 검증 (ET_MEMBER → pass, member → warning)\n   - shopby 특화 규칙 확인\n4. common 프로젝트 규칙 테스트:\n   - snake_case 네이밍 검증 (user_profiles → pass, UserProfiles → warning)\n   - 범용 컨벤션 적용 확인\n5. 프로젝트 간 규칙 충돌 없음 확인\n6. 통합 테스트: API를 통한 각 프로젝트 타입별 검수 결과 검증\n7. 실제 LLM 연동 테스트 (선택적, CI 환경에서는 스킵)",
+            "status": "pending",
+            "testStrategy": "1. 각 프로젝트 타입별 최소 5개 이상의 SQL 테스트 케이스 실행\n2. 네이밍 규칙 위반 시 정확한 warning/error 반환 확인\n3. project_type 파라미터 변경에 따른 검수 결과 차이 검증\n4. curl 또는 httpx로 실제 API 호출 테스트:\n   - godomall: {\"sql_text\": \"CREATE TABLE users...\", \"project_type\": \"godomall\"} → tb_ 누락 warning\n   - shopby: {\"sql_text\": \"CREATE TABLE ET_MEMBER...\", \"project_type\": \"shopby\"} → pass",
+            "parentId": "undefined"
+          }
+        ],
+        "complexity": 7,
+        "recommendedSubtasks": 7,
+        "expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) SQL 검수 규칙 문서 분석 및 프롬프트 템플릿 설계 (프로젝트별 네이밍 규칙, 코딩 컨벤션), (2) Pydantic 모델 정의 (SQLReviewRequest, SQLReviewResponse, SQLReviewIssue), (3) SQL 검수 엔진 구현 (LLM 호출, 응답 파싱, 이력 저장), (4) 검수 API 라우터 구현 (POST /review), (5) CLI review 명령어 구현 (파일 입력 + stdin 모드), (6) 다양한 SQL 패턴 테스트 케이스 작성 (DDL/DML/DQL), (7) 프로젝트별 규칙 검증 테스트 (godomall/shopby/common)"
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2026-02-16T00:03:10.557Z",
+      "taskCount": 10,
+      "completedCount": 1,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}

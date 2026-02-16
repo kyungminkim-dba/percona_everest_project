@@ -1,0 +1,93 @@
+{
+	"meta": {
+		"generatedAt": "2026-02-15T06:52:31.566Z",
+		"tasksAnalyzed": 10,
+		"totalTasks": 10,
+		"analysisCount": 10,
+		"thresholdScore": 5,
+		"projectName": "Taskmaster",
+		"usedResearch": true
+	},
+	"complexityAnalysis": [
+		{
+			"taskId": 1,
+			"taskTitle": "프로젝트 기반 구조 및 환경 설정 시스템 구축",
+			"complexityScore": 5,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) uv 프로젝트 초기화 및 pyproject.toml 의존성 설정, (2) 디렉토리 구조 생성 (backend/, cli/, tests/ 및 하위 폴더), (3) pydantic-settings 기반 Settings 클래스 구현 (환경변수 로드/검증), (4) FastAPI 앱 생성 및 전역 예외 핸들러 등록, (5) 구조화된 로깅 시스템 설정 및 import 테스트",
+			"reasoning": "그린필드 프로젝트의 기초 설정 작업으로, uv/FastAPI/pydantic-settings 패턴은 잘 정립되어 있습니다. 의존성 12개 이상 설정, 10개 이상 디렉토리 생성, Settings 클래스 설계, 전역 에러 핸들링, 로깅 설정 등 작업량이 있으나 기술적 난이도는 중간 수준입니다. 다른 모든 태스크의 기반이 되므로 꼼꼼한 구현이 필요합니다."
+		},
+		{
+			"taskId": 2,
+			"taskTitle": "메타 DB 연결 및 SQLModel 스키마 구축",
+			"complexityScore": 6,
+			"recommendedSubtasks": 6,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) SQLModel 엔진/세션 팩토리 구현 (backend/db/session.py), (2) ClusterRequest 모델 정의 (인덱스, 기본값, 타임스탬프 포함), (3) ClusterInfo 모델 정의 (인덱스, nullable 필드, 타임스탬프 포함), (4) Alembic 초기화 및 env.py 설정 (SQLModel 메타데이터 연동), (5) 초기 마이그레이션 생성 및 테스트, (6) DB CRUD 유틸리티 함수 및 단위 테스트 작성",
+			"reasoning": "SQLModel + Alembic 조합은 표준 패턴이지만, 두 개의 테이블(ClusterRequest, ClusterInfo)에 각각 7-10개 필드와 다수의 인덱스 정의가 필요합니다. Alembic env.py 설정에서 SQLModel 메타데이터 연동, MySQL 연결 문자열 처리, 타임스탬프 자동 업데이트 등 세부 사항이 있어 중상 난이도입니다. FK 제약조건 없이 인덱스만 사용하는 설계 결정도 반영해야 합니다."
+		},
+		{
+			"taskId": 3,
+			"taskTitle": "YAML 프리셋 관리 시스템 구현",
+			"complexityScore": 4,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) 서비스별 YAML 프리셋 파일 작성 (godomall.yaml, shopby.yaml, common.yaml - MySQL 설정 포함), (2) Pydantic 모델 정의 (PresetConfig, PresetListResponse), (3) PresetManager 서비스 구현 (YAML 파싱, 서비스명→namespace 매핑, 캐싱), (4) 프리셋 API 라우터 구현 (GET /presets, GET /presets/{service}) 및 테스트",
+			"reasoning": "YAML 파일 파싱과 간단한 CRUD API로 비교적 직관적인 작업입니다. 서비스명 매핑 로직(고도몰→godomall)과 YAML 파싱 에러 처리가 필요하지만, 복잡한 비즈니스 로직이 없습니다. MySQL my.cnf 설정 내용은 도메인 지식이 필요하나 구조 자체는 단순합니다."
+		},
+		{
+			"taskId": 4,
+			"taskTitle": "Percona Everest API 클라이언트 및 JWT 토큰 관리 구현",
+			"complexityScore": 7,
+			"recommendedSubtasks": 6,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) EverestClient 클래스 초기화 및 httpx AsyncClient 설정, (2) JWT 토큰 발급 메서드 구현 (POST /v1/session, 토큰 파싱), (3) 토큰 캐싱 및 만료 관리 메커니즘 구현, (4) 공통 요청 메서드 구현 (Authorization 헤더 자동 첨부, 401 재시도 로직), (5) 클러스터 CRUD 메서드 구현 (create/get/delete/credentials), (6) 재시도 로직 및 에러 핸들링 (exponential backoff) 테스트",
+			"reasoning": "외부 REST API 클라이언트 구현으로, JWT 토큰 발급/캐싱/갱신 로직이 핵심입니다. 토큰 만료 추적, 401 응답 시 자동 갱신 후 재시도, 5xx 에러 exponential backoff 등 상태 관리와 에러 처리가 복잡합니다. httpx AsyncClient 사용, 타임아웃 설정, Percona Everest API 스펙 이해가 필요합니다. 클러스터 CRUD 5개 메서드 각각 다른 엔드포인트와 페이로드 구조를 가집니다."
+		},
+		{
+			"taskId": 5,
+			"taskTitle": "Ollama LLM 클라이언트 및 자연어 파라미터 추출기 구현",
+			"complexityScore": 6,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) OllamaClient 클래스 구현 (chat 메서드, 타임아웃 처리, 에러 핸들링), (2) 자연어 파싱 프롬프트 템플릿 설계 및 최적화 (PARSE_REQUEST_PROMPT), (3) LLM 응답 JSON 파싱 로직 구현 (정규식 기반 JSON 추출 포함), (4) 기본값 적용 및 필드 검증 로직 구현, (5) ClusterCreateParams Pydantic 모델 및 파싱 테스트 케이스 작성",
+			"reasoning": "Ollama 라이브러리 사용은 직관적이나, LLM 응답의 비결정성 처리가 핵심 난제입니다. 프롬프트 엔지니어링(JSON만 반환하도록 유도), 응답에서 JSON 블록 추출(마크다운 코드 블록 처리), 파싱 실패 시 기본값 적용, 필드 누락 시 기본값 병합 등 방어적 프로그래밍이 필요합니다. 다양한 자연어 표현('하나', '3대', '고도몰용' 등) 테스트가 중요합니다."
+		},
+		{
+			"taskId": 6,
+			"taskTitle": "DB 클러스터 프로비저닝 오케스트레이션 서비스 구현",
+			"complexityScore": 9,
+			"recommendedSubtasks": 8,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) ProvisioningService 클래스 설계 및 의존성 주입 구조, (2) 서비스명→namespace 매핑 및 클러스터 이름 생성 로직, (3) Everest 클러스터 스펙 구성 (프리셋 적용 포함), (4) 클러스터 생성 API 호출 및 cluster_request 레코드 저장, (5) 상태 polling 메커니즘 구현 (최대 5분, 10초 간격, 타임아웃 처리), (6) credentials 조회 및 cluster_info 레코드 저장, (7) 에러 처리 및 롤백 로직 (실패 시 Everest 클러스터 삭제), (8) get_clusters/get_cluster_status/delete_cluster 메서드 구현",
+			"reasoning": "전체 시스템의 핵심 오케스트레이션 레이어로, 4개 의존성(DB, 프리셋, Everest, LLM) 통합이 필요합니다. 비동기 상태 머신(pending→creating→ready→running), 폴링 루프, 트랜잭션 관리, 롤백 로직 등 복잡한 흐름 제어가 필요합니다. 메타 DB와 Everest API 상태 동기화, 다양한 실패 시나리오 처리(API 에러, 타임아웃, 부분 실패)가 까다롭습니다. 가장 높은 복잡도의 태스크입니다."
+		},
+		{
+			"taskId": 7,
+			"taskTitle": "클러스터 관리 REST API 엔드포인트 구현",
+			"complexityScore": 5,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) Pydantic 요청/응답 모델 정의 (ClusterCreateRequest, ClusterCreateResponse, ClusterListResponse, ClusterDetailResponse), (2) 클러스터 라우터 구현 (POST /parse, POST /clusters, GET /clusters, GET /clusters/{name}, DELETE /clusters/{name}), (3) 헬스체크 라우터 구현 (Everest/Ollama/DB 연결 상태 확인), (4) FastAPI 의존성 주입 설정 (ProvisioningService, DB Session), (5) API 통합 테스트 및 Swagger 문서 검증",
+			"reasoning": "FastAPI 라우터 구현은 표준 패턴입니다. 5개 엔드포인트와 헬스체크로 구성되며, 대부분의 로직은 ProvisioningService에 위임됩니다. 요청/응답 모델 정의, 의존성 주입 설정, 에러 응답 형식 통일이 주요 작업입니다. 헬스체크에서 3개 외부 서비스 연결 확인 로직이 약간의 복잡성을 추가합니다."
+		},
+		{
+			"taskId": 8,
+			"taskTitle": "Typer 기반 CLI 클라이언트 구현",
+			"complexityScore": 6,
+			"recommendedSubtasks": 6,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) CLI API 클라이언트 구현 (httpx 기반, 에러 핸들링), (2) Rich 출력 유틸리티 구현 (테이블, JSON 포맷팅), (3) everest create 명령어 구현 (자연어 모드 + 명시적 파라미터 모드), (4) everest list/status/delete 명령어 구현, (5) everest preset list/show 및 config set/get 명령어 구현, (6) pyproject.toml 진입점 설정 및 CLI 통합 테스트",
+			"reasoning": "Typer + Rich 조합으로 6개 명령어 그룹(create, list, status, delete, preset, config) 구현이 필요합니다. 자연어 모드에서 파싱 결과 확인 후 생성하는 2단계 워크플로우, 삭제 확인 프롬프트, 로컬 설정 파일 관리 등 UX 고려사항이 있습니다. 명령어 구조 설계와 하위 명령어 조직화가 필요합니다."
+		},
+		{
+			"taskId": 9,
+			"taskTitle": "Docker 컨테이너화 및 배포 설정",
+			"complexityScore": 4,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) Dockerfile 작성 (python:3.11-slim 기반, uv 설치, 의존성 설치), (2) docker-compose.yml 작성 (backend 서비스, 환경변수 설정, 볼륨 마운트), (3) .dockerignore 작성 및 빌드 최적화, (4) 컨테이너 빌드/실행 테스트 및 README 문서화",
+			"reasoning": "표준 Docker 컨테이너화 작업으로, uv 기반 Python 앱의 Dockerfile 패턴은 정립되어 있습니다. 환경변수 10개 이상 전달, 볼륨 마운트 설정이 필요하지만 기술적 난이도는 낮습니다. 선택적으로 MySQL 컨테이너 추가 시 약간의 복잡도가 증가합니다."
+		},
+		{
+			"taskId": 10,
+			"taskTitle": "AI SQL/DDL 검수 기능 구현 (Phase 2)",
+			"complexityScore": 7,
+			"recommendedSubtasks": 7,
+			"expansionPrompt": "이 태스크를 다음 영역으로 분해하세요: (1) SQL 검수 규칙 문서 분석 및 프롬프트 템플릿 설계 (프로젝트별 네이밍 규칙, 코딩 컨벤션), (2) Pydantic 모델 정의 (SQLReviewRequest, SQLReviewResponse, SQLReviewIssue), (3) SQL 검수 엔진 구현 (LLM 호출, 응답 파싱, 이력 저장), (4) 검수 API 라우터 구현 (POST /review), (5) CLI review 명령어 구현 (파일 입력 + stdin 모드), (6) 다양한 SQL 패턴 테스트 케이스 작성 (DDL/DML/DQL), (7) 프로젝트별 규칙 검증 테스트 (godomall/shopby/common)",
+			"reasoning": "LLM 기반 코드 리뷰 시스템으로, 복잡한 프롬프트 엔지니어링이 핵심입니다. 3개 프로젝트별 네이밍 규칙(tb_, ET_, snake_case), 코딩 컨벤션(FK 금지, COMMENT 필수), 안티 패턴, 성능 이슈, 보안 문제 등 다양한 검수 규칙을 프롬프트에 인코딩해야 합니다. 구조화된 JSON 응답(result/severity/issues) 파싱, 다양한 SQL 유형 처리가 필요합니다."
+		}
+	]
+}

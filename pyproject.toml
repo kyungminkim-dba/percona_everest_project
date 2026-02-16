@@ -1,0 +1,31 @@
+[project]
+name = "percona-everest"
+version = "0.1.0"
+description = "Percona Everest DB 프로비저닝 자동화"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.129.0",
+    "typer==0.23.1",
+    "httpx==0.28.1",
+    "pydantic==2.12.5",
+    "pydantic-settings",
+    "sqlmodel",
+    "alembic",
+    "pymysql",
+    "ollama==0.6.1",
+    "uvicorn",
+    "rich",
+    "pyyaml",
+    "python-dotenv",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
